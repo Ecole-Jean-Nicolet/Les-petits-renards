@@ -255,6 +255,7 @@
     else { c.el.setAttribute('x', x - c.ox); c.el.setAttribute('y', y - c.oy); }
   }
   function tracer(L, t, v, fini, crayon) {
+    var j = course;                      // si on recommence, cette animation s'arrête
     var p = v.trace, len = p.getTotalLength();
     p.setAttribute('stroke-dasharray', len + ' ' + len);
     p.setAttribute('stroke-dashoffset', len);
@@ -271,7 +272,7 @@
       var g0 = null, GD = 900;
       placer(c, gx, gy, k0);
       var grossir = function (now) {
-        if (arret) { c.el.remove(); return; }
+        if (j !== course) { c.el.remove(); return; }
         if (g0 === null) g0 = now;
         var u = Math.min(1, (now - g0) / GD), e = 1 - Math.pow(1 - u, 3);
         placer(c, gx + (depart.x - gx) * e, gy + (depart.y - gy) * e, k0 + (1 - k0) * e);
@@ -280,7 +281,7 @@
       requestAnimationFrame(grossir);
     } else requestAnimationFrame(pas);
     function pas(now) {
-      if (arret) { c.el.remove(); return; }
+      if (j !== course) { c.el.remove(); return; }
       if (t0 === null) { t0 = now; if (ronds[0]) ronds[0].removeAttribute('visibility'); }   // le bout rond apparaît quand le trait commence
       var u = Math.min(1, (now - t0) / d);
       var e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;   // départ et arrivée en douceur
@@ -294,12 +295,30 @@
   }
 
   // ---- Page ----
-  var arret = false, enCours = false;
+  // course : numéro de la séquence en cours ; « Recommencer » en démarre une nouvelle et l'ancienne s'arrête.
+  var course = 0, mode = null, phase = null, revoirCb = null, ctx = null;
   function attendre(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // Laisse passer le résultat seulement si la séquence j est toujours la bonne ; sinon elle s'arrête là.
+  function suivre(pr, j) { return pr.then(function (r) { return j === course ? r : new Promise(function () {}); }); }
+  function $(id) { return document.getElementById(id); }
+
+  // Boutons et étiquette : « Regarde » et « À toi ! » sont du texte (pas des boutons) ;
+  // Revoir, Effacer, Recommencer sont des boutons.
+  function etat(e) {
+    phase = e;
+    var repos = (e === 'repos' || e === 'bravo');
+    $('jouer').hidden = !repos; $('essayer').hidden = !repos;
+    $('recommencer').hidden = repos;
+    $('effacer').hidden = mode !== 'enfant' || repos;
+    $('revoir').hidden = e !== 'atoi';
+    var t = { regarde: '👀 Regarde', atoi: '✍ À toi !', bravo: '⭐ Bravo !' }[e] || '';
+    $('etat').textContent = t; $('etat').hidden = !t;
+    if (ctx) ctx.grande.classList.toggle('attends', mode === 'enfant' && e === 'regarde');   // en bas : pas le temps d'écrire
+  }
 
   function construire(cle) {
     var L = LETTRES[cle];
-    var page = document.getElementById('demo');
+    var page = $('demo');
     page.innerHTML = '';
     var tete = document.createElement('div'); tete.className = 'tete';
     tete.innerHTML = '<img class="icone" src="lettres-img/icone-ecrit.png" alt="J\'écris">';
@@ -321,45 +340,76 @@
     dessous.appendChild(grande);
     page.appendChild(dessous);
 
-    var bouton = document.getElementById('jouer');
-    bouton.onclick = function () { jouer(L, bande.children, grande, bouton); };
-    var bouton2 = document.getElementById('essayer');
-    bouton2.onclick = function () { essayer(L, bande.children, grande, bouton, bouton2); };
-    if (/\/enfant$/.test(location.hash)) bouton2.click();      // lien direct : demo-ecrit.html#d/enfant
+    ctx = { L: L, hauts: bande.children, grande: grande };
+    $('jouer').onclick = function () { commencer('demo'); };
+    $('essayer').onclick = function () { commencer('enfant'); };
+    $('recommencer').onclick = function () { commencer(mode); };
+    $('effacer').onclick = function () { effacerTout(); };
+    $('revoir').onclick = function () { if (revoirCb) { var f = revoirCb; revoirCb = null; f('revoir'); } };
+    etat('repos');
+    if (/\/enfant$/.test(location.hash)) commencer('enfant');      // lien direct : demo-ecrit.html#d/enfant
   }
 
-  async function jouer(L, hauts, grande, bouton) {
-    if (enCours) return;
-    enCours = true; arret = false;
-    bouton.disabled = true; bouton.textContent = 'Regarde bien…';
+  // Démonstration d'un trait dans sa case du haut (case jaune, le personnage trace).
+  async function demoHaut(i, delai, j) {
+    var L = ctx.L, h = ctx.hauts[i], t = L.traits[i];
+    var v = vueCase(L, i + 1);
+    v.svg.classList.add('apparait-doux');
+    var vieux = h.querySelector('svg.vue');
+    if (vieux) { var k = encres.indexOf(vieux._encre); if (k >= 0) encres.splice(k, 1); vieux.remove(); }
+    h.appendChild(v.svg);
+    if (mode === 'enfant') v.svg._encre = coucheEncre(L, v.svg);   // on peut écrire en tout temps
+    h.classList.add('actif');
+    await suivre(attendre(delai), j);
+    await suivre(traceAvecSymbole(L, t, v, v.nouveaux), j);
+  }
+
+  async function commencer(m) {
+    course++; var j = course;
+    mode = m; revoirCb = null;
+    var L = ctx.L, hauts = ctx.hauts, grande = ctx.grande;
+    encres = [];
     Array.prototype.forEach.call(hauts, function (h) { h.innerHTML = ''; h.classList.remove('actif', 'atoi'); });
-    grande.classList.remove('actif', 'atoi');
-    document.getElementById('effacer').hidden = true; encres = [];
+    grande.classList.remove('actif', 'atoi', 'attends');
     grande.innerHTML = '';
     var bas = vueComposee(L);
     bas.symboles.forEach(function (l) { l.forEach(function (im) { im.style.opacity = ''; }); });   // en bas, tous les symboles dès le début
     grande.appendChild(bas.svg);
-    await attendre(500);
+    var coucheBas = m === 'enfant' ? coucheEncre(L, bas.svg) : null;
+    etat('regarde');
+    await suivre(attendre(500), j);
     for (var i = 0; i < L.traits.length; i++) {
       var t = L.traits[i];
-      // 1) en haut, dans la case i : le nouveau trait apparaît en gris, avec son symbole
-      var v = vueCase(L, i + 1);
-      v.svg.classList.add('apparait-doux');
-      hauts[i].appendChild(v.svg);
-      hauts[i].classList.add('actif');                 // la case où l'action se passe : voile jaune pâle
-      await attendre(1300);
-      // 2) il se trace dans la couleur de son affiche
-      await traceAvecSymbole(L, t, v, v.nouveaux);
-      await attendre(500);
-      // 3) en bas, sur la même lettre : on l'ajoute en noir
-      var syms = bas.symboles[i];
-      if (t._joint) t._joint.removeAttribute('visibility');
-      await traceAvecSymbole(L, t, { svg: bas.svg, trace: bas.traces[i] }, syms, true);
-      await attendre(700);
+      etat('regarde');
+      // 1) en haut : le nouveau trait apparaît en gris, puis se trace dans la couleur de son affiche
+      await demoHaut(i, 1300, j);
+      await suivre(attendre(m === 'enfant' ? 400 : 500), j);
+      if (m === 'demo') {
+        // 2) en bas, sur la même lettre : un crayon l'ajoute en noir
+        if (t._joint) t._joint.removeAttribute('visibility');
+        await suivre(traceAvecSymbole(L, t, { svg: bas.svg, trace: bas.traces[i] }, bas.symboles[i], true), j);
+      } else {
+        // 2) à l'enfant : il trace ce trait en bas, sur le guide pâle ; « Revoir » rejoue la démonstration
+        var guide = dessin(L, bas.svg, null, t, PALE);
+        bas.svg.insertBefore(guide.parentNode, bas.svg.firstChild);
+        etat('atoi');
+        var fini = attendreTrace(L, coucheBas, bas.traces[i]).then(function () { return 'ok'; });
+        for (;;) {
+          var r = await suivre(Promise.race([fini, new Promise(function (res) { revoirCb = res; })]), j);
+          revoirCb = null;
+          if (r === 'ok') break;
+          etat('regarde');
+          await demoHaut(i, 500, j);
+          etat('atoi');
+        }
+        guide.parentNode.remove();
+        if (t._joint) t._joint.removeAttribute('visibility');
+        etat('regarde');
+      }
+      await suivre(attendre(700), j);
       hauts[i].classList.remove('actif');           // le jaune reste sur la case du haut pendant le tracé du bas
     }
-    enCours = false;
-    bouton.disabled = false; bouton.textContent = '↺ Revoir';
+    etat(m === 'enfant' ? 'bravo' : 'repos');
   }
   // ---- Mode « À moi ! » : l'enfant suit la séquence et trace lui-même chaque étape ----
   // En haut, dans la case jaune : la démonstration du trait (Julie, 20 déc.). Puis c'est à l'enfant : en bas,
@@ -443,7 +493,7 @@
       for (var k = 0; k <= N; k++) { var q = p.getPointAtLength(len * k / N); cibles.push([q.x, q.y]); }
       var touche = cibles.map(function () { return false; }), tol = ep * 1.7;
       function f(pts) {
-        if (arret) return;
+        if (phase !== 'atoi') return;          // pendant la démonstration, ce qu'on écrit ne compte pas
         pts.forEach(function (q) {
           cibles.forEach(function (c, k) { if (!touche[k] && Math.hypot(c[0] - q[0], c[1] - q[1]) < tol) touche[k] = true; });
         });
@@ -455,50 +505,6 @@
       couche.ecoute.push(f);
     });
   }
-  async function essayer(L, hauts, grande, bouton, bouton2) {
-    if (enCours) return;
-    enCours = true; arret = false;
-    bouton.disabled = true; bouton2.disabled = true; bouton2.textContent = 'À toi !';
-    var eff = document.getElementById('effacer');
-    eff.hidden = false; eff.onclick = effacerTout;
-    encres = [];
-    Array.prototype.forEach.call(hauts, function (h) { h.innerHTML = ''; h.classList.remove('actif'); });
-    grande.innerHTML = '';
-    var bas = vueComposee(L);
-    bas.symboles.forEach(function (l) { l.forEach(function (im) { im.style.opacity = ''; }); });   // en bas, tous les symboles
-    grande.appendChild(bas.svg);
-    var coucheBas = coucheEncre(L, bas.svg);
-    // les cases du haut aussi : on peut y écrire en tout temps
-    Array.prototype.forEach.call(hauts, function (h) {
-      var vide = el('svg', { viewBox: L.cadre.join(' '), class: 'vue' }); h.appendChild(vide); h._encre = coucheEncre(L, vide);
-    });
-    for (var i = 0; i < L.traits.length; i++) {
-      var t = L.traits[i];
-      var v = vueCase(L, i + 1);
-      v.svg.classList.add('apparait-doux');
-      var ancien = hauts[i].querySelector('svg');
-      hauts[i].replaceChild(v.svg, ancien);
-      var c = coucheEncre(L, v.svg);
-      Array.prototype.slice.call(h_encre(hauts[i]).g.childNodes).forEach(function (n) { c.g.appendChild(n); });  // garder ce qui était écrit
-      encres.splice(encres.indexOf(h_encre(hauts[i])), 1); hauts[i]._encre = c;
-      hauts[i].classList.add('actif');
-      await attendre(1300);
-      await traceAvecSymbole(L, t, v, v.nouveaux);     // en haut : la démonstration, comme en mode Regarder
-      await attendre(400);
-      // en bas : le trait à ajouter en gris pâle, l'enfant le fait en noir
-      var guide = dessin(L, bas.svg, null, t, PALE);
-      bas.svg.insertBefore(guide.parentNode, bas.svg.firstChild);
-      await attendreTrace(L, coucheBas, bas.traces[i]);
-      guide.parentNode.remove();
-      if (t._joint) t._joint.removeAttribute('visibility');
-      await attendre(500);
-      hauts[i].classList.remove('actif');
-    }
-    enCours = false;
-    bouton.disabled = false; bouton2.disabled = false; bouton2.textContent = '↺ Recommencer';
-  }
-  function h_encre(h) { return h._encre; }
-
   async function traceAvecSymbole(L, t, v, syms, crayon) {
     // en haut : le personnage qui trace (chapeau, fusée) quitte sa place, avance avec le trait, puis revient ;
     // en bas : les personnages ne bougent pas, c'est un crayon qui trace
@@ -515,8 +521,7 @@
     if (!LETTRES[cle]) {           // lettre pas encore faite
       document.getElementById('titre').textContent = "J'écris : " + cle;
       document.getElementById('demo').innerHTML = '<p class="bientot">La démonstration de cette lettre arrive bientôt.</p>';
-      document.getElementById('jouer').hidden = true;
-      document.getElementById('essayer').hidden = true;
+      document.querySelector('.boutons').hidden = true;
       return;
     }
     construire(cle);
