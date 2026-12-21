@@ -18,8 +18,12 @@ h1 { font-weight: normal; font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 4px 0 1
 .bande { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; background: #111; padding: 14px; border-radius: 10px; }
 .dessous { display: flex; justify-content: center; align-items: center; gap: 18px; padding: 0 14px; }
 .dessous .boutons { flex-direction: column; margin: 0; flex-wrap: nowrap; }
-.dessous .boutons button { font-size: 1.35rem !important; padding: 12px 20px !important; white-space: nowrap; }
-.case.grande { width: min(46%, 340px); }
+.dessous .boutons { width: 118px; flex: 0 0 118px; gap: 10px; }
+.dessous .boutons button { font-size: 1.1rem !important; padding: 8px 6px !important; width: 100%; white-space: normal; line-height: 1.15; }
+.dessous .boutons #recommencer, .dessous .boutons #refaire { font-size: .9rem !important; padding: 6px 4px !important; }
+.dessous { gap: 12px !important; padding: 0 !important; }
+.dessous #etat { font-size: 1.4rem; line-height: 1.2; }
+.case.grande { width: min(calc(100% - 140px), 460px); flex: 0 0 auto; }
 .case { background: #fff; transition: background .4s; border-radius: 6px; aspect-ratio: 76 / 124; display: grid; place-items: center; position: relative; transition: box-shadow .3s, transform .3s; }
 .case svg { width: 92%; height: 92%; overflow: visible; }
 .dessous .case { border: 3px solid #222; border-radius: 10px; }
@@ -55,7 +59,7 @@ body { touch-action: manipulation; }
   <a id="retour" class="retour" href="index.html#lettres">← Retour à la lettre</a>
   <h1 id="titre">J'écris</h1>
   <div id="demo"></div>
-  <div class="boutons"><button id="jouer">▶ Regarder</button><button id="essayer">✍ À moi !</button><span id="etat" hidden></span><button id="revoir" hidden>↺ Revoir</button><button id="effacer" hidden>Effacer</button><button id="refaire" hidden>↺ Recommencer ce trait</button><button id="recommencer" hidden>⏮ Recommencer au début</button></div>
+  <div class="boutons"><button id="jouer">▶ Regarder</button><button id="essayer">✍ À moi !</button><span id="etat" hidden></span><button id="revoir" hidden>↺ Revoir</button><button id="effacer" hidden>Effacer</button><button id="refaire" hidden>↺ Recommencer<br>ce trait</button><button id="recommencer" hidden>⏮ Recommencer<br>au début</button></div>
 </main>
 <script src="demo-ecrit.js"></script>
 </body>
