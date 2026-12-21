@@ -229,9 +229,11 @@
   // Ce qui avance au bout du trait : le personnage lui-même (chapeau, fusée) ou la goutte.
   var POIGNEE = { chapeau: [0.5, 0.85], fusee: [0.5, 0.55] };   // point du symbole posé sur le trait
   function cavalier(L, type, svg) {
-    if (POIGNEE[type]) {
+    // point d'accroche : « poignee » du symbole lui-même, sinon POIGNEE (chapeau, fusée)
+    var pg = (L.symboles[type] && L.symboles[type].poignee) || POIGNEE[type];
+    if (pg) {
       var s = L.symboles[type];
-      return { el: el('image', { href: s.src, width: s.w, height: s.h }, svg), ox: s.w * POIGNEE[type][0], oy: s.h * POIGNEE[type][1] };
+      return { el: el('image', { href: s.src, width: s.w, height: s.h }, svg), ox: s.w * pg[0], oy: s.h * pg[1] };
     }
     if (type === 'crayon') {
       // faux crayon : la pointe est sur le trait, le crayon penché vers la droite
@@ -296,7 +298,7 @@
 
   // ---- Page ----
   // course : numéro de la séquence en cours ; « Recommencer » en démarre une nouvelle et l'ancienne s'arrête.
-  var course = 0, mode = null, phase = null, revoirCb = null, ctx = null, etape = 0;
+  var course = 0, mode = null, phase = null, revoirCb = null, ctx = null, etape = 0, consigne = false;
   function attendre(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   // Laisse passer le résultat seulement si la séquence j est toujours la bonne ; sinon elle s'arrête là.
   function suivre(pr, j) { return pr.then(function (r) { return j === course ? r : new Promise(function () {}); }); }
@@ -313,7 +315,7 @@
     $('revoir').hidden = e !== 'atoi';
     var t = { regarde: '👀 Regarde', atoi: '✍ À toi !', bravo: '⭐ Bravo !' }[e] || '';
     $('etat').textContent = t; $('etat').hidden = !t;
-    if (repos) $('consigne').hidden = true;
+    $('consigne').hidden = !(e === 'atoi' && consigne);   // seulement quand c'est l'enfant qui écrit
     if (ctx) ctx.grande.classList.toggle('attends', mode === 'enfant' && e === 'regarde');   // en bas : pas le temps d'écrire
   }
 
@@ -370,7 +372,7 @@
   async function commencer(m, depuis) {
     depuis = depuis || 0;
     course++; var j = course;
-    mode = m; revoirCb = null;
+    mode = m; revoirCb = null; consigne = false;
     var L = ctx.L, hauts = ctx.hauts, grande = ctx.grande;
     encres = [];
     Array.prototype.forEach.call(hauts, function (h) { h.innerHTML = ''; h.classList.remove('actif', 'atoi'); });
@@ -392,8 +394,6 @@
     for (var i = depuis; i < L.traits.length; i++) {
       var t = L.traits[i];
       etape = i;
-      // trait qui continue le précédent sans lever le crayon (sansLever) : on le dit (Julie, 21 déc.)
-      $('consigne').hidden = !t.sansLever;
       etat('regarde');
       // 1) en haut : le nouveau trait apparaît en gris, puis se trace dans la couleur de son affiche
       await demoHaut(i, 1300, j);
@@ -403,11 +403,20 @@
         if (t._joint) t._joint.removeAttribute('visibility');
         await suivre(traceAvecSymbole(L, t, { svg: bas.svg, trace: bas.traces[i] }, bas.symboles[i], true), j);
       } else {
-        // 2) à l'enfant : il trace ce trait en bas, sur le guide pâle ; « Revoir » rejoue la démonstration
-        var guide = dessin(L, bas.svg, null, t, PALE);
-        bas.svg.insertBefore(guide.parentNode, bas.svg.firstChild);
+        // 2) à l'enfant : il retrace en bas toute la lettre jusqu'à ce trait (0..i), sur le guide pâle, sans lever
+        //    le crayon dans un même groupe ; « Revoir » rejoue la démonstration du trait en cours
+        var guides = [], groupes = [];
+        for (var k = 0; k <= i; k++) {
+          var tk = L.traits[k];
+          cacher(bas.traces[k]); if (tk._joint) tk._joint.setAttribute('visibility', 'hidden');
+          var gd = dessin(L, bas.svg, null, tk, PALE);
+          bas.svg.insertBefore(gd.parentNode, bas.svg.firstChild); guides.push(gd);
+          if (k === 0 || !tk.sansLever) groupes.push([]);
+          groupes[groupes.length - 1].push(bas.traces[k]);
+        }
+        consigne = groupes[groupes.length - 1].length > 1;          // « Ne lève pas ton crayon ! »
         etat('atoi');
-        var fini = attendreTrace(L, coucheBas, bas.traces[i]).then(function () { return 'ok'; });
+        var fini = attendreTrace(L, coucheBas, groupes).then(function () { return 'ok'; });
         for (;;) {
           var r = await suivre(Promise.race([fini, new Promise(function (res) { revoirCb = res; })]), j);
           revoirCb = null;
@@ -416,8 +425,9 @@
           await demoHaut(i, 500, j);
           etat('atoi');
         }
-        guide.parentNode.remove();
-        if (t._joint) t._joint.removeAttribute('visibility');
+        consigne = false;
+        guides.forEach(function (gd) { gd.parentNode.remove(); });
+        for (k = 0; k <= i; k++) { montrer(bas.traces[k]); if (L.traits[k]._joint) L.traits[k]._joint.removeAttribute('visibility'); }
         etat('regarde');
       }
       await suivre(attendre(700), j);
@@ -500,24 +510,40 @@
   }
   function effacerTout() { encres.forEach(function (c) { c.effacer(); }); }
   // Attend que l'enfant ait tracé le trait p dans la couche (90 % du trait couvert, en un ou plusieurs coups).
-  function attendreTrace(L, couche, p) {
+  // Attend que l'enfant ait tracé les morceaux demandés. groupes = listes de chemins qui se font SANS LEVER le
+  // crayon : chaque groupe doit être couvert (90 %) par UN SEUL coup de crayon (Julie, 21 déc.).
+  function attendreTrace(L, couche, groupes) {
     return new Promise(function (fini) {
-      var ep = (L.epaisseur || 49) * L.echelle;
-      var len = p.getTotalLength(), N = 40, cibles = [];
-      for (var k = 0; k <= N; k++) { var q = p.getPointAtLength(len * k / N); cibles.push([q.x, q.y]); }
-      var touche = cibles.map(function () { return false; }), tol = ep * 1.7;
+      var ep = (L.epaisseur || 49) * L.echelle, tol = ep * 1.7;
+      var cibles = groupes.map(function (g) {
+        var c = [];
+        g.forEach(function (p) {
+          var len = p.getTotalLength(), N = Math.max(12, Math.round(len / ep * 2));
+          for (var k = 0; k <= N; k++) { var q = p.getPointAtLength(len * k / N); c.push([q.x, q.y]); }
+        });
+        return c;
+      });
+      var reussi = groupes.map(function () { return false; });
       function f(pts) {
         if (phase !== 'atoi') return;          // pendant la démonstration, ce qu'on écrit ne compte pas
-        pts.forEach(function (q) {
-          cibles.forEach(function (c, k) { if (!touche[k] && Math.hypot(c[0] - q[0], c[1] - q[1]) < tol) touche[k] = true; });
+        cibles.forEach(function (c, gi) {
+          if (reussi[gi]) return;
+          var n = c.filter(function (q) {
+            return pts.some(function (a) { return Math.abs(a[0] - q[0]) < tol && Math.abs(a[1] - q[1]) < tol && Math.hypot(a[0] - q[0], a[1] - q[1]) < tol; });
+          }).length;
+          if (n >= Math.ceil(c.length * 0.9)) reussi[gi] = true;
         });
-        if (touche.filter(Boolean).length >= Math.ceil(cibles.length * 0.9)) {   // bravo : le trait devient propre
+        if (reussi.every(Boolean)) {                                   // bravo : les traits deviennent propres
           couche.ecoute.splice(couche.ecoute.indexOf(f), 1);
-          couche.effacer(); montrer(p); fini();
+          couche.effacer(); fini();
         }
       }
       couche.ecoute.push(f);
     });
+  }
+  function cacher(p) {
+    p.setAttribute('visibility', 'hidden');
+    (p._ronds || []).forEach(function (r) { if (r) r.setAttribute('visibility', 'hidden'); });
   }
   async function traceAvecSymbole(L, t, v, syms, crayon) {
     // en haut : le personnage qui trace (chapeau, fusée) quitte sa place, avance avec le trait, puis revient ;
