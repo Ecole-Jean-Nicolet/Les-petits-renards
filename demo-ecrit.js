@@ -38,9 +38,9 @@
         { nom: 'la caverne', couleur: '#6e828c', symboles: ['chapeau', 'ourson'], cavalier: 'chapeau', duree: 2.6,
           chemin: D_CAVERNE, apres: D_MONTE[1], ronds: [true, false] },
         { nom: 'la fusée', couleur: '#e0b800', symboles: ['fusee'], cavalier: 'fusee', duree: 2.0,
-          chemin: D_MONTE, avant: D_CAVERNE[D_CAVERNE.length - 2], ronds: [false, true] },
+          chemin: D_MONTE, avant: D_CAVERNE[D_CAVERNE.length - 2], ronds: [false, true], sansLever: true },
         { nom: 'la goutte de pluie', couleur: '#0001f2', symboles: ['nuage'], cavalier: 'goutte', duree: 1.8,
-          chemin: D_DESCEND, ronds: [true, true] }
+          chemin: D_DESCEND, ronds: [true, true], sansLever: true }
       ]
     }
   };
@@ -313,6 +313,7 @@
     $('revoir').hidden = e !== 'atoi';
     var t = { regarde: '👀 Regarde', atoi: '✍ À toi !', bravo: '⭐ Bravo !' }[e] || '';
     $('etat').textContent = t; $('etat').hidden = !t;
+    if (repos) $('consigne').hidden = true;
     if (ctx) ctx.grande.classList.toggle('attends', mode === 'enfant' && e === 'regarde');   // en bas : pas le temps d'écrire
   }
 
@@ -391,6 +392,8 @@
     for (var i = depuis; i < L.traits.length; i++) {
       var t = L.traits[i];
       etape = i;
+      // trait qui continue le précédent sans lever le crayon (sansLever) : on le dit (Julie, 21 déc.)
+      $('consigne').hidden = !t.sansLever;
       etat('regarde');
       // 1) en haut : le nouveau trait apparaît en gris, puis se trace dans la couleur de son affiche
       await demoHaut(i, 1300, j);
@@ -525,8 +528,21 @@
     cache.forEach(function (im) { im.classList.remove('apparait'); void im.getBBox(); im.style.opacity = ''; im.classList.add('apparait'); });
   }
 
+  // Les autres lettres sont chacune dans leur propre fichier (un fil par lettre, sans se marcher dessus) :
+  // demo-ecrit-lettres/<x>-min.js ou <X>-maj.js, qui fait : DEMO_LETTRE('x', { ...entrée comme le d... });
+  window.DEMO_LETTRE = function (cle, L) { LETTRES[cle] = L; };
+  function chargerLettre(cle, fini) {
+    if (LETTRES[cle] || !/^[a-zA-Zé]$/.test(cle)) return fini();
+    var sc = document.createElement('script');
+    sc.src = 'demo-ecrit-lettres/' + cle + (cle === cle.toLowerCase() ? '-min' : '-maj') + '.js';
+    sc.onload = fini; sc.onerror = fini;
+    document.head.appendChild(sc);
+  }
   window.addEventListener('DOMContentLoaded', function () {
     var cle = decodeURIComponent((location.hash || '#d').slice(1)).split('/')[0];
+    chargerLettre(cle, function () { demarrer(cle); });
+  });
+  function demarrer(cle) {
     var retour = document.getElementById('retour');
     retour.href = 'index.html#lettre-' + cle.toLowerCase();
     if (!LETTRES[cle]) {           // lettre pas encore faite
@@ -537,5 +553,5 @@
     }
     construire(cle);
     document.getElementById('titre').textContent = "J'écris : " + LETTRES[cle].nom;
-  });
+  }
 })();

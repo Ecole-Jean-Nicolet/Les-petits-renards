@@ -23,6 +23,7 @@ h1 { font-weight: normal; font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 4px 0 1
 .dessous .boutons #recommencer, .dessous .boutons #refaire { font-size: .9rem !important; padding: 6px 4px !important; }
 .dessous { gap: 12px !important; padding: 0 !important; }
 .dessous #etat { font-size: 1.4rem; line-height: 1.2; }
+#consigne { font-size: 1.05rem; line-height: 1.2; text-align: center; color: #c0392b; background: #fff3d6; border-radius: 10px; padding: 6px 4px; }
 .case.grande { width: min(calc(100% - 140px), 460px); flex: 0 0 auto; }
 .case { background: #fff; transition: background .4s; border-radius: 6px; aspect-ratio: 76 / 124; display: grid; place-items: center; position: relative; transition: box-shadow .3s, transform .3s; }
 .case svg { width: 92%; height: 92%; overflow: visible; }
@@ -59,7 +60,7 @@ body { touch-action: manipulation; }
   <a id="retour" class="retour" href="index.html#lettres">← Retour à la lettre</a>
   <h1 id="titre">J'écris</h1>
   <div id="demo"></div>
-  <div class="boutons"><button id="jouer">▶ Regarder</button><button id="essayer">✍ À moi !</button><span id="etat" hidden></span><button id="revoir" hidden>↺ Revoir</button><button id="effacer" hidden>Effacer</button><button id="refaire" hidden>↺ Recommencer<br>ce trait</button><button id="recommencer" hidden>⏮ Recommencer<br>au début</button></div>
+  <div class="boutons"><button id="jouer">▶ Regarder</button><button id="essayer">✍ À moi !</button><span id="etat" hidden></span><span id="consigne" hidden>✏️ Ne lève pas ton crayon !</span><button id="revoir" hidden>↺ Revoir</button><button id="effacer" hidden>Effacer</button><button id="refaire" hidden>↺ Recommencer<br>ce trait</button><button id="recommencer" hidden>⏮ Recommencer<br>au début</button></div>
 </main>
 <script src="demo-ecrit.js"></script>
 </body>

@@ -1,0 +1,3 @@
+Un fichier par lettre pour la démo « J'écris » : x-min.js (minuscule) ou X-maj.js (majuscule).
+Contenu : DEMO_LETTRE('x', { nom: 'x minuscule', video: true, epaisseur: 49, origine: [...], echelle: ..., cadre: [...], symboles: {...}, traits: [...] });
+Recette complète : code/outils/demo-ecrit/LISEZMOI.md (modèle : le d, dans demo-ecrit.js).
