@@ -43,6 +43,7 @@
       '<div class="choix">' +
       '<a class="pilule" href="#traits">Traits de base</a>' +
       '<a class="pilule" href="#lettres">Sons et tracés des lettres</a>' +
+      '<a class="pilule pilule-telecharger" href="telecharger.html">⬇ Télécharger le matériel</a>' +
       "</div></div></section>";
   }
 

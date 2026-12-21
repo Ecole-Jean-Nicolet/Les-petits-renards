@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Télécharger le matériel – Les petits renards de Sophie</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .page-telecharger { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .page-telecharger h2 { text-align: center; font-weight: 400; }
+  .page-telecharger .note { color: #ccc; text-align: center; font-family: system-ui, sans-serif; font-size: .95rem; }
+  #paquets { display: grid; gap: 12px; margin-top: 18px; }
+  .paquet { background: #fff; color: #111; border: 0; border-radius: 14px; padding: 14px 18px; text-align: left; cursor: pointer; display: grid; gap: 4px; font: inherit; }
+  .paquet b { font-weight: 400; font-size: 1.5rem; }
+  .paquet span { font-family: system-ui, sans-serif; font-size: .95rem; color: #555; }
+  .paquet:disabled { opacity: .5; }
+  #etat { margin-top: 18px; text-align: center; font-family: system-ui, sans-serif; min-height: 1.5em; }
+  .fenetre-code button { margin: 6px; }
+</style>
+</head>
+<body>
+<div class="page-telecharger">
+  <div class="haut"><a class="retour" href="index.html">← Page d'accueil</a></div>
+  <h2>Télécharger le matériel</h2>
+  <p class="note">Chaque bouton prépare un fichier .zip. Les vidéos réservées à la classe demandent le code.</p>
+  <div id="paquets"></div>
+  <div id="etat"></div>
+</div>
+<script src="chiffre.js" onerror="void 0"></script>
+<script src="donnees.js"></script>
+<script src="telecharger.js"></script>
+</body>
+</html>
