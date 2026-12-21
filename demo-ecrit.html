@@ -44,7 +44,8 @@ h1 { font-weight: normal; font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 4px 0 1
 body { touch-action: manipulation; }
 #etat { font-size: 1.9rem; color: #111; text-align: center; padding: 4px 0; }   /* texte, pas un bouton */
 #revoir { font: inherit; font-size: 1.6rem; padding: 12px 28px; border-radius: 999px; border: 0; background: #e8590c; color: #fff; cursor: pointer; }
-#recommencer { font: inherit; font-size: 1.1rem !important; padding: 8px 16px !important; border-radius: 999px; border: 2px solid #bbb; background: #fff; color: #333; cursor: pointer; margin-top: 10px; }
+#recommencer, #refaire { font: inherit; font-size: 1.1rem !important; padding: 8px 16px !important; border-radius: 999px; border: 2px solid #bbb; background: #fff; color: #333; cursor: pointer; }
+#refaire { margin-top: 10px; }
 .case.grande { transition: opacity .4s; }
 .case.grande.attends { opacity: .35; }   /* pendant la démo : ce n'est pas le temps d'écrire */   /* pas de zoom par double toucher */
 </style>
@@ -54,7 +55,7 @@ body { touch-action: manipulation; }
   <a id="retour" class="retour" href="index.html#lettres">← Retour à la lettre</a>
   <h1 id="titre">J'écris</h1>
   <div id="demo"></div>
-  <div class="boutons"><button id="jouer">▶ Regarder</button><button id="essayer">✍ À moi !</button><span id="etat" hidden></span><button id="revoir" hidden>↺ Revoir</button><button id="effacer" hidden>Effacer</button><button id="recommencer" hidden>⏮ Recommencer</button></div>
+  <div class="boutons"><button id="jouer">▶ Regarder</button><button id="essayer">✍ À moi !</button><span id="etat" hidden></span><button id="revoir" hidden>↺ Revoir</button><button id="effacer" hidden>Effacer</button><button id="refaire" hidden>↺ Recommencer ce trait</button><button id="recommencer" hidden>⏮ Recommencer au début</button></div>
 </main>
 <script src="demo-ecrit.js"></script>
 </body>

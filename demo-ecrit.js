@@ -145,7 +145,7 @@
     var svg = el('svg', { viewBox: L.cadre.join(' '), class: 'vue modele' });
     var defs = el('defs', {}, svg);
     L.traits.forEach(function (t) { dessin(L, svg, defs, t, ENCRE); joint(L, svg, t); });
-    var gs = el('g', { class: 'symboles' }); svg.insertBefore(gs, defs.nextSibling);   // symboles SOUS les traits (Julie)
+    var gs = el('g', { class: 'symboles' }, svg);   // lettre du haut de la page : symboles PAR-DESSUS les traits (Julie)
     L.traits.forEach(function (t) { t.symboles.forEach(function (nom) { symbole(L, nom, gs, false); }); });
     return svg;
   }
@@ -158,7 +158,7 @@
       var t = L.traits[i];
       if (i < n - 1) dessin(L, svg, defs, t, PALE);
       else {
-        dessin(L, svg, defs, t, GRIS);
+        // pas de trait gris dessous : le trait se trace à partir de rien (Julie, 21 déc.)
         var trace = dessin(L, svg, defs, t, t.couleur, true);
       }
     }
@@ -296,7 +296,7 @@
 
   // ---- Page ----
   // course : numéro de la séquence en cours ; « Recommencer » en démarre une nouvelle et l'ancienne s'arrête.
-  var course = 0, mode = null, phase = null, revoirCb = null, ctx = null;
+  var course = 0, mode = null, phase = null, revoirCb = null, ctx = null, etape = 0;
   function attendre(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   // Laisse passer le résultat seulement si la séquence j est toujours la bonne ; sinon elle s'arrête là.
   function suivre(pr, j) { return pr.then(function (r) { return j === course ? r : new Promise(function () {}); }); }
@@ -308,7 +308,7 @@
     phase = e;
     var repos = (e === 'repos' || e === 'bravo');
     $('jouer').hidden = !repos; $('essayer').hidden = !repos;
-    $('recommencer').hidden = repos;
+    $('recommencer').hidden = repos; $('refaire').hidden = repos;
     $('effacer').hidden = mode !== 'enfant' || repos;
     $('revoir').hidden = e !== 'atoi';
     var t = { regarde: '👀 Regarde', atoi: '✍ À toi !', bravo: '⭐ Bravo !' }[e] || '';
@@ -343,7 +343,8 @@
     ctx = { L: L, hauts: bande.children, grande: grande };
     $('jouer').onclick = function () { commencer('demo'); };
     $('essayer').onclick = function () { commencer('enfant'); };
-    $('recommencer').onclick = function () { commencer(mode); };
+    $('recommencer').onclick = function () { commencer(mode, 0); };          // tout depuis le début
+    $('refaire').onclick = function () { commencer(mode, etape); };           // seulement le trait en cours
     $('effacer').onclick = function () { effacerTout(); };
     $('revoir').onclick = function () { if (revoirCb) { var f = revoirCb; revoirCb = null; f('revoir'); } };
     etat('repos');
@@ -364,7 +365,9 @@
     await suivre(traceAvecSymbole(L, t, v, v.nouveaux), j);
   }
 
-  async function commencer(m) {
+  // depuis = numéro du trait où on recommence : les traits d'avant restent faits.
+  async function commencer(m, depuis) {
+    depuis = depuis || 0;
     course++; var j = course;
     mode = m; revoirCb = null;
     var L = ctx.L, hauts = ctx.hauts, grande = ctx.grande;
@@ -376,10 +379,18 @@
     bas.symboles.forEach(function (l) { l.forEach(function (im) { im.style.opacity = ''; }); });   // en bas, tous les symboles dès le début
     grande.appendChild(bas.svg);
     var coucheBas = m === 'enfant' ? coucheEncre(L, bas.svg) : null;
+    for (var d = 0; d < depuis; d++) {              // traits déjà faits : en haut, case finie ; en bas, trait noir
+      var vd = vueCase(L, d + 1);
+      hauts[d].appendChild(vd.svg); montrer(vd.trace);
+      if (m === 'enfant') vd.svg._encre = coucheEncre(L, vd.svg);
+      montrer(bas.traces[d]);
+      if (L.traits[d]._joint) L.traits[d]._joint.removeAttribute('visibility');
+    }
     etat('regarde');
     await suivre(attendre(500), j);
-    for (var i = 0; i < L.traits.length; i++) {
+    for (var i = depuis; i < L.traits.length; i++) {
       var t = L.traits[i];
+      etape = i;
       etat('regarde');
       // 1) en haut : le nouveau trait apparaît en gris, puis se trace dans la couleur de son affiche
       await demoHaut(i, 1300, j);
