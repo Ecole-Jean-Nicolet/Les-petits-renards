@@ -15,7 +15,7 @@ h1 { font-weight: normal; font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 4px 0 1
 .tete { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .tete .icone { width: 110px; height: auto; border-radius: 10px; }
 .tete .modele { width: 110px; height: auto; }
-.bande { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 260px); justify-content: center; gap: 14px; background: #111; padding: 14px; border-radius: 10px; }
+.bande { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, calc((100% - 28px) / 3)); justify-content: center;   /* toujours la taille d.une case sur 3 (Julie) */ gap: 14px; background: #111; padding: 14px; border-radius: 10px; }
 .dessous { display: flex; justify-content: center; align-items: center; gap: 18px; padding: 0 14px; }
 .dessous .boutons { flex-direction: column; margin: 0; flex-wrap: nowrap; }
 .dessous .boutons { width: 118px; flex: 0 0 118px; gap: 10px; }
