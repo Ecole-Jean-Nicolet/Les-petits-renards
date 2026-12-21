@@ -1,0 +1,130 @@
+/* Jeu « Je le vois » : même allure que le site (fond noir, police du tracé québécois). */
+[hidden] { display: none !important; }
+@font-face {
+  font-family: "Trace";
+  src: url("polices/trace-quebecois.otf") format("opentype");
+  font-display: block;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; color: #fff; height: 100%; }
+body {
+  font-family: "Trace", "Comic Sans MS", system-ui, sans-serif;
+  /* La page tient toujours dans l'écran (dvh = hauteur visible, sans la barre de Safari) :
+     le tableau rapetisse au lieu de pousser les boutons du bas hors de l'écran. */
+  display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+  --vedette: #e30613; /* rouge, comme dans les activités de la classe */
+}
+button { font: inherit; cursor: pointer; }
+
+/* Haut : retour, titre, modèle « a A » encadré comme dans le cahier */
+.jv-haut { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px 0; }
+.jv-retour { color: #ddd; text-decoration: none; font-size: 1.3rem; min-width: 110px; }
+.jv-titre { display: flex; align-items: center; gap: 10px; font-size: clamp(1.6rem, 4vw, 2.3rem); }
+.jv-titre img { height: 54px; width: 54px; object-fit: cover; border-radius: 12px; background: #fff; }
+.jv-modele { background: #fff; color: #000; border: 5px solid #000; outline: 3px solid #fff; padding: 0 14px; font-size: 2.6rem; line-height: 1.25; min-width: 110px; text-align: center; border-radius: 4px; }
+
+.jv-jeu { flex: 1; overflow: hidden; display: flex; flex-direction: column; padding: 6px 18px; min-height: 0; }
+.jv-consigne { text-align: center; font-size: clamp(1.3rem, 3vw, 1.8rem); color: #eee; margin: 4px 0 10px; min-height: 1.4em; }
+
+/* Lettres qui restent à trouver : elles disparaissent une à une */
+.jv-reste { display: flex; justify-content: center; gap: 12px; min-height: 64px; transition: opacity .3s; margin: 0 0 10px; }
+.jv-jeton { width: 58px; height: 58px; border-radius: 14px; background: #fff; color: #000; border: 3px solid #fff; font-size: 2.6rem; line-height: 1; display: grid; place-items: center; padding-bottom: 4px; transition: width .4s ease, margin .4s ease, opacity .4s ease, transform .4s ease; overflow: hidden; }
+.jv-prendre { width: 72px; height: 72px; font-size: 3.2rem; border: 4px solid var(--vedette); color: var(--vedette); touch-action: none; cursor: grab; box-shadow: 0 4px 0 #555; }
+.jv-prendre.attire { animation: attire 1.2s ease-in-out 2; }
+.jv-prendre.en-main { opacity: .3; }
+.jv-pastille { width: 58px; height: 58px; border-radius: 50%; border: 4px dashed #888; display: grid; place-items: center; font-size: 2.4rem; line-height: 1; padding-bottom: 4px; transition: background .3s, border-color .3s; }
+.jv-pastille.pleine { border: 4px solid var(--vedette); background: var(--vedette); color: #fff; animation: remplit .5s ease-out; }
+@keyframes remplit { 50% { transform: scale(1.35); } }
+.jv-jeton.trouve { animation: trouve .5s ease-out forwards; }
+@keyframes trouve { 0% { transform: scale(1); } 40% { transform: scale(1.35); background: var(--vedette); color: #fff; } 100% { transform: scale(0); opacity: 0; } }
+.jv-jeton.parti { width: 0; margin: 0 -5px; border-width: 0; opacity: 0; }
+.jv-plateau-zone { flex: 1; display: flex; gap: 16px; align-items: stretch; min-height: 0; }
+@media (orientation: portrait) { .jv-plateau-zone { flex-direction: column; } .jv-bac { flex-direction: row; justify-content: center; } }
+
+/* Bac : les lettres à glisser */
+.jv-bac { display: flex; flex-direction: column; gap: 14px; justify-content: center; align-items: center; }
+.jv-bac:empty { display: none; }
+.jv-source {
+  width: 104px; height: 104px; border-radius: 22px; border: 4px solid var(--vedette); background: #fff; color: var(--vedette);
+  font-size: 4.4rem; line-height: 1; display: grid; place-items: center; touch-action: none; cursor: grab;
+  box-shadow: 0 4px 0 #555; padding-bottom: 6px;
+}
+.jv-source:active { cursor: grabbing; }
+.jv-source.attire { animation: attire 1.2s ease-in-out 2; }
+@keyframes attire { 50% { transform: scale(1.12) rotate(-6deg); } }
+.jv-volante { position: fixed; z-index: 50; pointer-events: none; color: var(--vedette); line-height: 1; transform: translate(-50%, -50%) scale(1.15); text-shadow: 0 6px 12px rgba(0,0,0,.35); transition: none; }
+.jv-volante.retour { transition: left .35s ease, top .35s ease, opacity .35s; opacity: 0; }
+
+/* Plateau blanc arrondi, comme l'encadré du cahier */
+.jv-plateau { position: relative; flex: 1; min-width: 0; background: #fff; color: #000; border: 5px solid #111; outline: 3px solid #fff; border-radius: 36px; min-height: 0; touch-action: none; overflow: hidden; }
+.jv-lettres { position: absolute; inset: 0; }
+.jv-lettre { position: absolute; transform: translate(-50%, -54%); line-height: 1; white-space: nowrap; transition: color .2s, transform .25s; }
+.jv-lettre.posee { color: var(--vedette); transform: translate(-50%, -54%) scale(1.08); }
+.jv-lettre.secoue { animation: secoue .4s; }
+@keyframes secoue { 25% { transform: translate(-56%, -54%); } 75% { transform: translate(-44%, -54%); } }
+/* L'enfant attend trop longtemps : les lettres à trouver grossissent et clignotent un court moment */
+.jv-lettre.clignote { animation: clignote 2s ease-in-out; }
+@keyframes clignote {
+  0%, 100% { transform: translate(-50%, -54%) scale(1); }
+  15%, 45%, 75% { transform: translate(-50%, -54%) scale(1.4); color: var(--vedette); }
+  30%, 60%, 90% { transform: translate(-50%, -54%) scale(1.15); }
+}
+.jv-lettre.posee.clignote { animation: clignote 2s ease-in-out; }
+.jv-dessin { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.jv-plateau.encercler .jv-dessin { pointer-events: auto; cursor: crosshair; }
+.jv-indice { fill: none; stroke: #9a9a9a; stroke-width: 5; stroke-dasharray: 14 12; stroke-linecap: round; }
+.jv-indice.apparait { animation: apparait 1s ease-out; }
+@keyframes apparait { from { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(1.4); } }
+.jv-crayon { fill: none; stroke: var(--vedette); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.jv-crayon.rate { transition: opacity .6s; opacity: 0; }
+
+.jv-etoiles { text-align: center; font-size: 1.8rem; min-height: 2.2rem; margin-top: 6px; letter-spacing: 4px; }
+
+/* Bas : plus facile / plus difficile */
+.jv-bas { flex: none; position: relative; z-index: 5; display: flex; justify-content: center; align-items: center; gap: 14px; padding: 8px 12px 14px; flex-wrap: wrap; }
+.jv-bouton { background: #3b2a20; color: #fff; border: 2px solid #5a4030; border-radius: 999px; padding: 8px 22px; font-size: 1.35rem; }
+.jv-bouton:disabled { opacity: .35; }
+.jv-bouton:active { transform: scale(.96); }
+.jv-niveau { font-size: 1.35rem; color: #ddd; min-width: 110px; text-align: center; }
+.jv-reglages-bouton { padding: 8px 14px; background: #222; border-color: #333; color: #aaa; }
+.jv-gros { font-size: 1.8rem; padding: 12px 36px; }
+
+/* Bulle « Oui, bravo ! » */
+.jv-bulle { position: fixed; z-index: 40; transform: translate(-50%, -100%); background: #fff; color: #000; border: 4px solid var(--vedette); border-radius: 24px; padding: 6px 20px; font-size: 2rem; pointer-events: none; animation: bulle .3s ease-out; white-space: nowrap; }
+.jv-bulle.oups { border-color: #888; }
+@keyframes bulle { from { transform: translate(-50%, -60%) scale(.5); opacity: 0; } }
+
+/* Fin de page */
+.jv-fin, .jv-reglages { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.7); display: grid; place-items: center; }
+.jv-fin-boite, .jv-reglages-boite { background: #111; border: 2px solid #333; border-radius: 24px; padding: 28px 34px; text-align: center; max-width: 92vw; }
+.jv-fin-etoile { font-size: 6rem; animation: tourne 1s ease-out; }
+@keyframes tourne { from { transform: scale(0) rotate(-180deg); } }
+.jv-fin-texte { font-size: 3rem; margin-bottom: 20px; }
+
+.jv-reglages h2 { font-weight: normal; margin: 0 0 8px; font-size: 2rem; }
+.jv-reglages-titre { margin: 16px 0 8px; color: #aaa; font-size: 1.3rem; }
+.jv-choix { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.jv-choix button { background: #222; color: #fff; border: 2px solid #444; border-radius: 14px; padding: 8px 16px; font-size: 1.3rem; }
+.jv-choix button.choisi { background: var(--vedette); border-color: #fff; }
+.jv-choix-niveaux { flex-direction: column; align-items: stretch; text-align: left; }
+.jv-choix-niveaux button { text-align: left; font-size: 1.1rem; }
+.jv-reglages-boite .jv-gros { margin-top: 22px; }
+
+/* Écran bas (téléphone couché) : tout est plus compact pour que le tableau garde de la place. */
+@media (max-height: 520px) {
+  .jv-haut { padding-top: 4px; }
+  .jv-titre { font-size: 1.3rem; } .jv-titre img { height: 34px; width: 34px; }
+  .jv-modele { font-size: 1.6rem; min-width: 80px; border-width: 3px; }
+  .jv-retour { font-size: 1.05rem; }
+  .jv-consigne { font-size: 1.1rem; margin: 2px 0 4px; }
+  .jv-reste { min-height: 40px; margin-bottom: 6px; }
+  .jv-jeton, .jv-pastille { width: 44px; height: 44px; font-size: 2rem; border-radius: 10px; }
+  .jv-pastille { border-radius: 50%; }
+  .jv-source { width: 72px; height: 72px; font-size: 3rem; border-radius: 16px; }
+  .jv-plateau { border-radius: 24px; }
+  .jv-etoiles { font-size: 1.2rem; min-height: 0; margin: 0; }
+  .jv-bas { padding: 4px 12px 6px; gap: 10px; }
+  .jv-bouton { font-size: 1.1rem; padding: 5px 16px; }
+}
+@media (max-height: 520px) and (orientation: landscape) { .jv-plateau-zone { flex-direction: row; } .jv-bac { flex-direction: column; } }

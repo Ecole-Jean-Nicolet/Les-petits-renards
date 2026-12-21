@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Je le vois</title>
+<meta name="claude:search" content="Jeu de repérage de lettres pour jeunes enfants : on glisse la lettre vedette sur les lettres pareilles d'un tableau blanc, puis on l'encercle au doigt, avec un cercle pointillé comme indice. Sept niveaux, de la lettre seule à de petites lettres mêlées. Fond noir, lettres en écriture scolaire.">
+<!-- Jeu « Je le vois » : lien direct, ex. je-le-vois.html?l=a  (options : &cas=min|maj|deux  &niveau=1 à 7) -->
+<link rel="stylesheet" href="je-le-vois.css">
+</head>
+<body>
+<header class="jv-haut">
+  <a class="jv-retour" id="jv-retour" href="index.html#lettres">← La lettre</a>
+  <div class="jv-titre"><img src="lettres-img/icone-voit.png" alt=""><span>Je le vois</span></div>
+  <div class="jv-modele" id="jv-modele"></div>
+</header>
+
+<main class="jv-jeu">
+  <div class="jv-consigne" id="jv-consigne"></div>
+  <div class="jv-reste" id="jv-reste" aria-live="polite"></div>
+  <div class="jv-plateau-zone">
+    <div class="jv-bac" id="jv-bac"></div>
+    <div class="jv-plateau" id="jv-plateau">
+      <div class="jv-lettres" id="jv-lettres"></div>
+      <svg class="jv-dessin" id="jv-dessin"></svg>
+    </div>
+  </div>
+  <div class="jv-etoiles" id="jv-etoiles"></div>
+</main>
+
+<footer class="jv-bas">
+  <button class="jv-bouton" id="jv-facile">◀ Plus facile</button>
+  <span class="jv-niveau" id="jv-niveau"></span>
+  <button class="jv-bouton" id="jv-difficile">Plus difficile ▶</button>
+  <button class="jv-bouton jv-reglages-bouton" id="jv-reglages-ouvrir" aria-label="Options">⚙</button>
+</footer>
+
+<div class="jv-bulle" id="jv-bulle" hidden></div>
+
+<div class="jv-fin" id="jv-fin" hidden>
+  <div class="jv-fin-boite">
+    <div class="jv-fin-etoile">⭐</div>
+    <div class="jv-fin-texte">Bravo !</div>
+    <button class="jv-bouton jv-gros" id="jv-suivante">Page suivante ▶</button>
+  </div>
+</div>
+
+<div class="jv-reglages" id="jv-reglages" hidden>
+  <div class="jv-reglages-boite">
+    <h2>Options</h2>
+    <p class="jv-reglages-titre">Lettres</p>
+    <div class="jv-choix" id="jv-choix-cas"></div>
+    <p class="jv-reglages-titre">Niveau</p>
+    <div class="jv-choix jv-choix-niveaux" id="jv-choix-niveau"></div>
+    <button class="jv-bouton jv-gros" id="jv-reglages-fermer">Jouer ▶</button>
+  </div>
+</div>
+
+<script src="donnees.js"></script>
+<script src="je-le-vois.js"></script>
+</body>
+</html>

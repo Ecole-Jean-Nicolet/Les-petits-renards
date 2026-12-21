@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les petits renards de Sophie</title>
+<meta name="claude:search" content="Site de classe qui regroupe des vidéos animées des traits de base pour apprendre à écrire. On choisit une affiche dans une mosaïque pour voir la vidéo du trait, avec ou sans trait, qui s'agrandit en la touchant. Fond noir, affiches en noir et blanc aux bordures de couleur.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app"></main>
+
+<div id="lecteur" hidden>
+  <div class="lecteur-boite">
+    <div class="ecran">
+      <video id="video-sans" playsinline preload="auto"></video>
+      <video id="video-avec" playsinline preload="auto"></video>
+      <canvas id="encre"></canvas>
+      <div id="voile"></div>
+      <div id="anneau"></div>
+      <div id="point"></div>
+      <div id="lecteur-crayon">✏️ Place ton crayon !</div>
+    </div>
+    <button id="lecteur-jouer" class="gros-jouer" hidden aria-label="Jouer">▶</button>
+    <div class="lecteur-barre">
+      <span id="lecteur-titre"></span>
+      <button id="lecteur-effacer" class="bouton">🧽 Effacer</button>
+      <button id="lecteur-pause" class="bouton">⏸ Pause</button>
+      <button id="lecteur-fermer" class="bouton">✕ Réduire</button>
+    </div>
+  </div>
+</div>
+
+<div id="message" hidden></div>
+
+<script src="chiffre.js"></script>
+<script src="donnees.js"></script>
+<script src="demo-ecrit-lien.js"></script>
+<script src="prenom-lien.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

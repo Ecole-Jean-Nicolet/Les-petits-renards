@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon prénom – fiche à imprimer</title>
+<meta name="claude:search" content="Générateur de fiche d'écriture du prénom pour la maternelle. On tape un prénom et une grille imprimable apparaît : une colonne par lettre, avec la lettre complète et ses symboles, le premier trait en couleur, les symboles seuls, puis les symboles de départ. Fond noir, fiche blanche, police scripte québécoise.">
+<link rel="stylesheet" href="prenom/prenom.css">
+</head>
+<body>
+<div class="ecran-seulement haut">
+  <a class="accueil-lien" href="index.html"><span class="etoile">★</span> Page d'accueil</a>
+</div>
+<section class="ecran-seulement outil">
+  <h1>Mon prénom</h1>
+  <p class="aide">Écris le prénom de l'enfant : la fiche de pratique se fait toute seule.</p>
+  <form id="form" autocomplete="off">
+    <input id="prenom" type="text" maxlength="14" placeholder="Prénom" spellcheck="false" autocapitalize="words" aria-label="Prénom de l'enfant">
+    <button type="button" id="imprimer" class="bouton">🖨️ Imprimer</button>
+  </form>
+  <p id="avis" class="avis" hidden></p>
+</section>
+
+<div id="feuille" class="feuille" aria-live="polite"></div>
+
+<script src="prenom/lettres.js"></script>
+<script src="prenom/prenom.js"></script>
+</body>
+</html>
