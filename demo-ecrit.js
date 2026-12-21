@@ -308,6 +308,7 @@
       var sl = e >= 1 ? len : s0 + e * (s1 - s0);          // à la fin, tout le chemin (bouts arrondis compris)
       p.setAttribute('stroke-dashoffset', len - sl);
       if (!crayon) progresDemo = Math.max(progresDemo, s1 > s0 ? Math.min(1, (sl - s0) / (s1 - s0)) : 1);
+      if (!crayon && ctx && ctx.coucheBas) ctx.coucheBas.relacher();
       var q = p.getPointAtLength(Math.min(sl, s1));
       placer(c, q.x, q.y);
       if (u < 1) requestAnimationFrame(pas);
@@ -404,6 +405,7 @@
     // En bas, l'enfant peut tracer EN MÊME TEMPS que la démo (Julie, 21 déc.), mais son encre n'apparaît
     // que jusqu'où la démo est rendue sur ce trait (pas d'encre en avance).
     var limite = null;
+    ctx.coucheBas = coucheBas;
     if (coucheBas) coucheBas.filtre = function (q) {
       if (phase === 'atoi') return true;
       if (!limite) return false;
@@ -452,6 +454,7 @@
         //    après la démo. Trait sansLever : il continue là où il est rendu, sans lever le crayon.
         consigne = !!t.sansLever;                                   // « Ne lève pas ton crayon ! »
         etat('atoi');
+        coucheBas.relacher();                                        // l'encre en avance apparaît et compte
         if (coucheBas.verifier) coucheBas.verifier();               // déjà tracé pendant la démo ?
         for (;;) {
           var r = await suivre(Promise.race([fini, new Promise(function (res) { revoirCb = res; })]), j);
@@ -460,6 +463,7 @@
           etat('regarde');
           await demoHaut(i, 500, j);
           etat('atoi');
+          coucheBas.relacher();
           if (coucheBas.verifier) coucheBas.verifier();
         }
         consigne = false; limite = null;
@@ -489,10 +493,33 @@
     var ep = (L.epaisseur || 49) * L.echelle;
     var g = el('g', { class: 'encre' }, svg), trait = null, pts = null;
     // effacer : vide l'encre ; si le crayon est encore posé, son trait continue à partir d'ici
-    var couche = { g: g, ecoute: [], effacer: function () {
-      g.innerHTML = '';
+    var couche = { g: g, ecoute: [], attente: [], effacer: function () {
+      g.innerHTML = ''; couche.attente = []; rat = null;
       if (trait) { pts = [pts[pts.length - 1]]; trait = nouveauTrait(); }
     } };
+    // Encre tracée plus vite que la démo : gardée en attente (invisible), puis montrée et comptée quand la
+    // démo arrive à cet endroit (et toute d'un coup à la fin de la démo). Rien n'est perdu.
+    var rat = null;
+    function avertir(q) { couche.ecoute.slice().forEach(function (f) { f([q]); }); }
+    couche.relacher = function () {
+      var dernier = null;
+      while (couche.attente.length && (!couche.filtre || couche.filtre(couche.attente[0]))) {
+        var q = couche.attente.shift();
+        if (!rat) { rat = el('polyline', { points: '', fill: 'none', stroke: ENCRE_ENFANT, 'stroke-width': ep * 1.1,
+                                          'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g); rat._p = []; }
+        rat._p.push(q); rat.setAttribute('points', rat._p.map(function (a) { return a.join(','); }).join(' '));
+        dernier = q; avertir(q);
+      }
+      if (!couche.attente.length && rat) {             // rattrapé : le crayon continue à partir d'ici
+        if (trait && dernier) { pts = [dernier]; trait = nouveauTrait(); }
+        rat = null;
+      }
+    };
+    function garder(q) {                                 // encre en attente : on coupe le trait visible ici
+      if (pts && pts.length > 1) trait = nouveauTrait();
+      pts = [q]; if (trait) trait.setAttribute('points', '');
+      couche.attente.push(q);
+    }
     function nouveauTrait() {
       return el('polyline', { points: pts.map(function (a) { return a.join(','); }).join(' '), fill: 'none', stroke: ENCRE_ENFANT,
                               'stroke-width': ep * 1.1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
@@ -528,7 +555,8 @@
       svg.appendChild(g);                                   // l'encre toujours par-dessus
       pts = [point(e)];
       trait = nouveauTrait();
-      if (!couche.filtre || couche.filtre(pts[0])) couche.ecoute.slice().forEach(function (f) { f([pts[0]]); });
+      if (couche.attente.length || (couche.filtre && !couche.filtre(pts[0]))) garder(pts[0]);
+      else avertir(pts[0]);
     });
     svg.addEventListener('pointermove', function (e) {
       if (doigts[e.pointerId]) doigts[e.pointerId] = [e.clientX, e.clientY];
@@ -542,11 +570,7 @@
       if (!trait) return;
       e.preventDefault();
       var q = point(e);
-      if (couche.filtre && !couche.filtre(q)) {         // encre qui ne doit pas apparaître : on coupe le trait ici
-        if (pts.length > 1) trait = nouveauTrait();
-        pts = [q]; trait.setAttribute('points', '');
-        return;
-      }
+      if (couche.attente.length || (couche.filtre && !couche.filtre(q))) { garder(q); return; }
       pts.push(q);
       trait.setAttribute('points', pts.map(function (a) { return a.join(','); }).join(' '));
       couche.ecoute.slice().forEach(function (f) { f([q]); });   // vérifié pendant qu'on trace : pas besoin de lever le crayon
@@ -555,6 +579,7 @@
       if (e && doigts[e.pointerId]) retireDoigt(e);
       if (!trait) return;
       trait = null;
+      if (couche.leve) couche.leve();                    // crayon levé : si le trait est presque fini, c'est réussi
     }
     svg.addEventListener('pointerup', haut); svg.addEventListener('pointercancel', haut);
     encres.push(couche);
@@ -578,19 +603,23 @@
         if (auBout && touche.filter(function (x) { return !x; }).length <= reste) {     // bravo : le trait devient propre
           fait = true;
           couche.ecoute.splice(couche.ecoute.indexOf(f), 1);
-          couche.verifier = null;
+          couche.verifier = null; couche.leve = null;
           couche.effacer(); fini();
         }
       }
       function f(pts) {
         pts.forEach(function (a) {
           cibles.forEach(function (c, k) { if (!touche[k] && Math.hypot(c[0] - a[0], c[1] - a[1]) < tol) touche[k] = true; });
-          if (Math.hypot(bout[0] - a[0], bout[1] - a[1]) < ep * 0.8) auBout = true;
+          if (Math.hypot(bout[0] - a[0], bout[1] - a[1]) < ep * 1.2) auBout = true;
         });
         verifier();
       }
       couche.ecoute.push(f);
       couche.verifier = verifier;
+      couche.leve = function () {                       // l'enfant lève son crayon : presque fini (85 %) suffit
+        if (fait || phase !== 'atoi') return;
+        if (touche.filter(Boolean).length >= Math.ceil(cibles.length * 0.85)) { auBout = true; reste = cibles.length; verifier(); }
+      };
     });
   }
   function cacher(p) {
