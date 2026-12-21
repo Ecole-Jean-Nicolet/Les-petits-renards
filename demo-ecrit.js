@@ -400,6 +400,7 @@
     bas.symboles.forEach(function (l) { l.forEach(function (im) { im.style.opacity = ''; }); });   // en bas, tous les symboles dès le début
     grande.appendChild(bas.svg);
     var coucheBas = m === 'enfant' ? coucheEncre(L, bas.svg) : null;
+    if (coucheBas) coucheBas.enPause = function () { return phase !== 'atoi'; };
     if (m === 'demo') {                              // le faux crayon est là dès le début, au départ du 1er trait à faire
       var p0 = bas.traces[depuis] || bas.traces[0];
       var q0 = depuis > 0 ? bas.traces[depuis - 1].getPointAtLength(bas.traces[depuis - 1].getTotalLength()) : p0.getPointAtLength(0);
@@ -521,6 +522,10 @@
       if (!trait) return;
       e.preventDefault();
       var q = point(e);
+      if (couche.enPause && couche.enPause()) {          // pendant la démo (crayon posé) : on n'écrit rien
+        pts = [q]; trait.setAttribute('points', '');
+        return;
+      }
       pts.push(q);
       trait.setAttribute('points', pts.map(function (a) { return a.join(','); }).join(' '));
       couche.ecoute.slice().forEach(function (f) { f([q]); });   // vérifié pendant qu'on trace : pas besoin de lever le crayon
@@ -543,13 +548,16 @@
       var ep = (L.epaisseur || 49) * L.echelle, tol = ep * 1.7;
       var len = p.getTotalLength(), N = Math.max(12, Math.round(len / ep * 2)), cibles = [];
       for (var k = 0; k <= N; k++) { var q = p.getPointAtLength(len * k / N); cibles.push([q.x, q.y]); }
-      var touche = cibles.map(function () { return false; }), reste = cibles.length - Math.ceil(cibles.length * 0.9);
+      // réussi quand presque tout est couvert (95 %) ET que le bout du trait est atteint : pas avant la fin
+      var touche = cibles.map(function () { return false; }), reste = cibles.length - Math.ceil(cibles.length * 0.95);
       function f(pts) {
         if (phase !== 'atoi') return;          // pendant la démonstration, ce qu'on écrit ne compte pas
         pts.forEach(function (a) {
           cibles.forEach(function (c, k) { if (!touche[k] && Math.hypot(c[0] - a[0], c[1] - a[1]) < tol) touche[k] = true; });
         });
-        if (touche.filter(function (x) { return !x; }).length <= reste) {     // bravo : le trait devient propre
+        var bout = cibles[cibles.length - 1], auBout = pts.some(function (a) { return Math.hypot(bout[0] - a[0], bout[1] - a[1]) < ep * 0.8; });
+        if (auBout) touche[cibles.length - 1] = 'bout';
+        if (touche[cibles.length - 1] === 'bout' && touche.filter(function (x) { return !x; }).length <= reste) {     // bravo : le trait devient propre
           couche.ecoute.splice(couche.ecoute.indexOf(f), 1);
           couche.effacer(); fini();
         }
