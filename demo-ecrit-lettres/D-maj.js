@@ -2,7 +2,7 @@
 // Tracé de la vidéo : 1) la goutte de pluie trace toute la tige de haut en bas ;
 // 2) on lève le crayon, on repart du haut de la tige et le casque du cosmonaute fait la courbe jusqu'en bas de la tige.
 // Chemins = ligne du milieu du trait dans la vidéo (pixels vidéo 1052x1744, trait 49 px).
-// Symboles = D du SMART Notebook de Julie (page des majuscules) : nuage et casque (tourné de 8°).
+// Symboles = D du SMART Notebook de Julie (page des majuscules) : nuage et casque (tourné de 8°, coupé à la tige comme dans le Notebook).
 (function () {
   var TIGE = [[279, 400], [279, 1297]];
   var COURBE = [[279, 400], [325, 400], [372, 400], [418, 401], [464, 408], [508, 423], [550, 443], [589, 469], [624, 499], [657, 531], [688, 567], [715, 605], [736, 646], [754, 689], [768, 733], [778, 778], [784, 824], [784, 871], [778, 917], [768, 962], [754, 1007], [736, 1049], [715, 1091], [688, 1129], [658, 1164], [625, 1197], [589, 1227], [551, 1252], [509, 1273], [465, 1287], [419, 1295], [373, 1296], [326, 1296], [279, 1296]];
@@ -13,7 +13,7 @@
     origine: [334.810, -5.586], echelle: 0.086364,
     cadre: [334, 0, 76, 124],
     symboles: {
-      casque: { src: 'demo-ecrit-img/Dmaj-casque.png', x: 347.14, y: 37.99, w: 47.12, h: 57.12 },
+      casque: { src: 'demo-ecrit-img/Dmaj-casque.png', x: 357.01, y: 37.99, w: 37.25, h: 57.12 },
       nuage:  { src: 'demo-ecrit-img/Dmaj-nuage.png',  x: 344.59, y: 8.6, w: 28.63, h: 17.13,
                  goutte: [0.5, 0.89, 0.219] }   // petite goutte pile au-dessus de la tige
     },
