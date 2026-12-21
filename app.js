@@ -24,7 +24,9 @@
     return URL.createObjectURL(new Blob([clair], { type: "video/mp4" }));
   }
   let codeTape = "";
-  const lienDe = (route) => location.href.split("#")[0] + "#" + route;
+  // Liens copiés : toujours l'adresse du site en ligne (même depuis l'aperçu de Claude).
+  const SITE_EN_LIGNE = "https://ecole-jean-nicolet.github.io/Les-petits-renards/";
+  const lienDe = (route) => SITE_EN_LIGNE + "#" + route;
   const dansCadre = window.self !== window.top;
 
   const haut = (retour) =>
@@ -135,6 +137,14 @@
       rang("voit", "Je vois", outil("vois", lettre(x.l) + (x.sansMajuscule ? "" : lettre(M)) + '<span class="mini-jouer">▶</span>', "tuile vois-groupe"), "") +
       rang("ecrit", "J\u2019écris", trace(false), trace(true),
         null, null, outil("demo", "✏️ Voir comment on trace, un trait à la fois", "bande-demo")) +
+      "</div>" +
+      // Liens directs à copier (pour un document ou un SMART Notebook).
+      '<div class="liens-lettre">' +
+      '<button class="bouton" data-lien="lettre-' + x.l + '">🔗 Lien de cette page</button>' +
+      (x.son ? '<button class="bouton" data-lien="lettre-' + x.l + '-son">🔗 Lien de la vidéo du son</button>' : "") +
+      (x.chanson ? '<button class="bouton" data-lien="lettre-' + x.l + '-chanson">🔗 Lien de la chanson</button>' : "") +
+      '<button class="bouton" data-lien="lettre-' + x.l + '-min">🔗 Lien du tracé ' + x.l + "</button>" +
+      (x.sansMajuscule ? "" : '<button class="bouton" data-lien="lettre-' + x.l + '-maj">🔗 Lien du tracé ' + M + "</button>") +
       "</div>" +
       '<div class="mini-lettres">' + LETTRES.map((y) =>
         '<a href="#lettre-' + y.l + '"' + (y === x ? ' class="ici"' : "") + ">" + (y.sansMajuscule ? "" : y.l.toUpperCase()) + y.l + "</a>").join("") + "</div>";
@@ -303,7 +313,8 @@
   const boutonPause = document.getElementById("lecteur-pause");
   boutonPause.addEventListener("click", () => {
     if (crayon.classList.contains("visible")) return;
-    if (active.paused) jouer(); else { active.pause(); grosJouer.hidden = false; }
+    // En pause, l'image reste libre (pas de gros bouton au milieu) pour montrer quelque chose aux élèves (Julie).
+    if (active.paused) jouer(); else active.pause();
   });
   [vSans, vAvec].forEach((v) => {
     v.addEventListener("play", () => { boutonPause.textContent = "⏸ Pause"; });

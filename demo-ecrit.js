@@ -145,7 +145,7 @@
     var svg = el('svg', { viewBox: L.cadre.join(' '), class: 'vue modele' });
     var defs = el('defs', {}, svg);
     L.traits.forEach(function (t) { dessin(L, svg, defs, t, ENCRE); joint(L, svg, t); });
-    var gs = el('g', { class: 'symboles' }, svg);
+    var gs = el('g', { class: 'symboles' }); svg.insertBefore(gs, defs.nextSibling);   // symboles SOUS les traits (Julie)
     L.traits.forEach(function (t) { t.symboles.forEach(function (nom) { symbole(L, nom, gs, false); }); });
     return svg;
   }
@@ -162,7 +162,7 @@
         var trace = dessin(L, svg, defs, t, t.couleur, true);
       }
     }
-    var gs = el('g', { class: 'symboles' }, svg);
+    var gs = el('g', { class: 'symboles' }); svg.insertBefore(gs, defs.nextSibling);   // symboles SOUS les traits (Julie)
     var nouveaux = [];
     for (var j = 0; j < n; j++) {
       L.traits[j].symboles.forEach(function (nom) {
@@ -184,7 +184,7 @@
       traces.push(dessin(L, svg, defs, t, ENCRE, true));
       joint(L, svg, t, true);
     });
-    var gs = el('g', { class: 'symboles' }, svg);
+    var gs = el('g', { class: 'symboles' }); svg.insertBefore(gs, defs.nextSibling);   // symboles SOUS les traits (Julie)
     L.traits.forEach(function (t) {
       symboles.push(t.symboles.map(function (nom) { var im = symbole(L, nom, gs, false); im.style.opacity = 0; return im; }));
     });
@@ -317,6 +317,7 @@
     page.appendChild(fleche);
     var dessous = document.createElement('div'); dessous.className = 'dessous';
     var grande = document.createElement('div'); grande.className = 'case grande';
+    dessous.appendChild(document.querySelector('.boutons'));   // boutons à gauche de la grande case (Julie)
     dessous.appendChild(grande);
     page.appendChild(dessous);
 
@@ -382,20 +383,49 @@
       pt.x = e.clientX; pt.y = e.clientY; pt = pt.matrixTransform(m);
       return [pt.x, pt.y];
     }
+    // un doigt ou un crayon = on écrit ; deux doigts = on fait défiler la page
+    var doigts = {}, defile = null;
+    function milieu() {
+      var k = Object.keys(doigts), x = 0, y = 0;
+      k.forEach(function (i) { x += doigts[i][0]; y += doigts[i][1]; });
+      return [x / k.length, y / k.length];
+    }
+    function retireDoigt(e) {
+      delete doigts[e.pointerId];
+      if (Object.keys(doigts).length < 2) defile = null;
+    }
     svg.addEventListener('pointerdown', function (e) {
-      e.preventDefault(); if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      if (e.pointerType === 'touch') {
+        doigts[e.pointerId] = [e.clientX, e.clientY];
+        if (Object.keys(doigts).length >= 2) {            // 2e doigt : on annule le trait commencé et on défile
+          if (trait) { trait.remove(); trait = null; }
+          defile = milieu();
+          return;
+        }
+      }
+      if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId);
       svg.appendChild(g);                                   // l'encre toujours par-dessus
       pts = [point(e)];
       trait = el('polyline', { points: pts[0].join(','), fill: 'none', stroke: ENCRE_ENFANT, 'stroke-width': ep * 1.1,
                                'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
     });
     svg.addEventListener('pointermove', function (e) {
+      if (doigts[e.pointerId]) doigts[e.pointerId] = [e.clientX, e.clientY];
+      if (defile) {
+        e.preventDefault();
+        var m = milieu();
+        window.scrollBy(defile[0] - m[0], defile[1] - m[1]);
+        defile = milieu();
+        return;
+      }
       if (!trait) return;
       e.preventDefault();
       pts.push(point(e));
       trait.setAttribute('points', pts.map(function (a) { return a.join(','); }).join(' '));
     });
-    function haut() {
+    function haut(e) {
+      if (e && doigts[e.pointerId]) retireDoigt(e);
       if (!trait) return;
       trait = null;
       couche.ecoute.slice().forEach(function (f) { f(pts); });
