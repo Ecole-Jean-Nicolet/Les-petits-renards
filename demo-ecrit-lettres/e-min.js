@@ -12,7 +12,7 @@
     origine: [425.680, -0.529], echelle: 0.075714,
     cadre: [413.68, -3.93, 76, 124],
     symboles: {
-      voiture: { src: 'demo-ecrit-img/e-min-voiture.png', x: 418.66, y: 49.06, w: 42.43, h: 23.18, poignee: [0.92, 0.9] },
+      voiture: { src: 'demo-ecrit-img/e-min-voiture.png', x: 418.66, y: 49.06, w: 42.43, h: 23.18, poignee: [0.95, 1.05] },
       ourson:  { src: 'demo-ecrit-img/e-min-ourson.png', x: 458.15, y: 76.22, w: 24.87, h: 22.31 },
       chapeau: { src: 'demo-ecrit-img/d-chapeau.png', x: 0.00, y: 0.00, w: 18.06, h: 13.90, poignee: [0.5, 0.85] }
     },

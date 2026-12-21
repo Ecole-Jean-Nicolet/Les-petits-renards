@@ -10,9 +10,9 @@
     cadre: [454.88, 0.5, 80, 130.53],
     symboles: {
       nuage:    { src: 'demo-ecrit-img/E-maj-nuage.png', x: 486.05, y: 20.66, w: 26.62, h: 16.42, goutte: [0.495, 0.891, 0.211] },
-      voiture1: { src: 'demo-ecrit-img/E-maj-voiture.png', x: 457.08, y: 23.29, w: 40.65, h: 22.08, poignee: [0.92, 0.9] },
-      voiture2: { src: 'demo-ecrit-img/E-maj-voiture.png', x: 457.14, y: 55.63, w: 40.65, h: 22.08, poignee: [0.92, 0.9] },
-      voiture3: { src: 'demo-ecrit-img/E-maj-voiture.png', x: 459.25, y: 86.56, w: 40.65, h: 22.08, poignee: [0.92, 0.9] }
+      voiture1: { src: 'demo-ecrit-img/E-maj-voiture.png', x: 457.08, y: 23.29, w: 40.65, h: 22.08, poignee: [0.95, 1.05] },
+      voiture2: { src: 'demo-ecrit-img/E-maj-voiture.png', x: 457.14, y: 55.63, w: 40.65, h: 22.08, poignee: [0.95, 1.05] },
+      voiture3: { src: 'demo-ecrit-img/E-maj-voiture.png', x: 459.25, y: 86.56, w: 40.65, h: 22.08, poignee: [0.95, 1.05] }
     },
     traits: [
       { nom: 'la goutte de pluie', couleur: '#0001f2', symboles: ['nuage'], cavalier: 'goutte', duree: 1.8,

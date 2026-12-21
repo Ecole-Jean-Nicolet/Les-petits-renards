@@ -403,20 +403,13 @@
         if (t._joint) t._joint.removeAttribute('visibility');
         await suivre(traceAvecSymbole(L, t, { svg: bas.svg, trace: bas.traces[i] }, bas.symboles[i], true), j);
       } else {
-        // 2) à l'enfant : il retrace en bas toute la lettre jusqu'à ce trait (0..i), sur le guide pâle, sans lever
-        //    le crayon dans un même groupe ; « Revoir » rejoue la démonstration du trait en cours
-        var guides = [], groupes = [];
-        for (var k = 0; k <= i; k++) {
-          var tk = L.traits[k];
-          cacher(bas.traces[k]); if (tk._joint) tk._joint.setAttribute('visibility', 'hidden');
-          var gd = dessin(L, bas.svg, null, tk, PALE);
-          bas.svg.insertBefore(gd.parentNode, bas.svg.firstChild); guides.push(gd);
-          if (k === 0 || !tk.sansLever) groupes.push([]);
-          groupes[groupes.length - 1].push(bas.traces[k]);
-        }
-        consigne = groupes[groupes.length - 1].length > 1;          // « Ne lève pas ton crayon ! »
+        // 2) à l'enfant : il trace ce trait en bas, sur le guide pâle (les traits d'avant restent en noir).
+        //    Trait sansLever : il continue là où il est rendu, sans avoir levé le crayon.
+        var guide = dessin(L, bas.svg, null, t, PALE);
+        bas.svg.insertBefore(guide.parentNode, bas.svg.firstChild);
+        consigne = !!t.sansLever;                                   // « Ne lève pas ton crayon ! »
         etat('atoi');
-        var fini = attendreTrace(L, coucheBas, groupes).then(function () { return 'ok'; });
+        var fini = attendreTrace(L, coucheBas, bas.traces[i]).then(function () { return 'ok'; });
         for (;;) {
           var r = await suivre(Promise.race([fini, new Promise(function (res) { revoirCb = res; })]), j);
           revoirCb = null;
@@ -426,8 +419,9 @@
           etat('atoi');
         }
         consigne = false;
-        guides.forEach(function (gd) { gd.parentNode.remove(); });
-        for (k = 0; k <= i; k++) { montrer(bas.traces[k]); if (L.traits[k]._joint) L.traits[k]._joint.removeAttribute('visibility'); }
+        guide.parentNode.remove();
+        montrer(bas.traces[i]);
+        if (t._joint) t._joint.removeAttribute('visibility');
         etat('regarde');
       }
       await suivre(attendre(700), j);
@@ -450,7 +444,15 @@
   function coucheEncre(L, svg) {
     var ep = (L.epaisseur || 49) * L.echelle;
     var g = el('g', { class: 'encre' }, svg), trait = null, pts = null;
-    var couche = { g: g, ecoute: [], effacer: function () { g.innerHTML = ''; } };
+    // effacer : vide l'encre ; si le crayon est encore posé, son trait continue à partir d'ici
+    var couche = { g: g, ecoute: [], effacer: function () {
+      g.innerHTML = '';
+      if (trait) { pts = [pts[pts.length - 1]]; trait = nouveauTrait(); }
+    } };
+    function nouveauTrait() {
+      return el('polyline', { points: pts.map(function (a) { return a.join(','); }).join(' '), fill: 'none', stroke: ENCRE_ENFANT,
+                              'stroke-width': ep * 1.1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    }
     svg.parentNode.classList.add('atoi');
     function point(e) {
       var m = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint();
@@ -481,8 +483,8 @@
       if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId);
       svg.appendChild(g);                                   // l'encre toujours par-dessus
       pts = [point(e)];
-      trait = el('polyline', { points: pts[0].join(','), fill: 'none', stroke: ENCRE_ENFANT, 'stroke-width': ep * 1.1,
-                               'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+      trait = nouveauTrait();
+      couche.ecoute.slice().forEach(function (f) { f([pts[0]]); });
     });
     svg.addEventListener('pointermove', function (e) {
       if (doigts[e.pointerId]) doigts[e.pointerId] = [e.clientX, e.clientY];
@@ -495,45 +497,36 @@
       }
       if (!trait) return;
       e.preventDefault();
-      pts.push(point(e));
+      var q = point(e);
+      pts.push(q);
       trait.setAttribute('points', pts.map(function (a) { return a.join(','); }).join(' '));
+      couche.ecoute.slice().forEach(function (f) { f([q]); });   // vérifié pendant qu'on trace : pas besoin de lever le crayon
     });
     function haut(e) {
       if (e && doigts[e.pointerId]) retireDoigt(e);
       if (!trait) return;
       trait = null;
-      couche.ecoute.slice().forEach(function (f) { f(pts); });
     }
     svg.addEventListener('pointerup', haut); svg.addEventListener('pointercancel', haut);
     encres.push(couche);
     return couche;
   }
   function effacerTout() { encres.forEach(function (c) { c.effacer(); }); }
-  // Attend que l'enfant ait tracé le trait p dans la couche (90 % du trait couvert, en un ou plusieurs coups).
-  // Attend que l'enfant ait tracé les morceaux demandés. groupes = listes de chemins qui se font SANS LEVER le
-  // crayon : chaque groupe doit être couvert (90 %) par UN SEUL coup de crayon (Julie, 21 déc.).
-  function attendreTrace(L, couche, groupes) {
+  // Attend que l'enfant ait tracé le trait p (90 % couvert). C'est vérifié PENDANT qu'il trace : dès que c'est
+  // couvert, c'est réussi, même si le crayon est encore posé ; il le garde là pendant la démo du trait suivant,
+  // puis il continue (Julie, 21 déc.).
+  function attendreTrace(L, couche, p) {
     return new Promise(function (fini) {
       var ep = (L.epaisseur || 49) * L.echelle, tol = ep * 1.7;
-      var cibles = groupes.map(function (g) {
-        var c = [];
-        g.forEach(function (p) {
-          var len = p.getTotalLength(), N = Math.max(12, Math.round(len / ep * 2));
-          for (var k = 0; k <= N; k++) { var q = p.getPointAtLength(len * k / N); c.push([q.x, q.y]); }
-        });
-        return c;
-      });
-      var reussi = groupes.map(function () { return false; });
+      var len = p.getTotalLength(), N = Math.max(12, Math.round(len / ep * 2)), cibles = [];
+      for (var k = 0; k <= N; k++) { var q = p.getPointAtLength(len * k / N); cibles.push([q.x, q.y]); }
+      var touche = cibles.map(function () { return false; }), reste = cibles.length - Math.ceil(cibles.length * 0.9);
       function f(pts) {
         if (phase !== 'atoi') return;          // pendant la démonstration, ce qu'on écrit ne compte pas
-        cibles.forEach(function (c, gi) {
-          if (reussi[gi]) return;
-          var n = c.filter(function (q) {
-            return pts.some(function (a) { return Math.abs(a[0] - q[0]) < tol && Math.abs(a[1] - q[1]) < tol && Math.hypot(a[0] - q[0], a[1] - q[1]) < tol; });
-          }).length;
-          if (n >= Math.ceil(c.length * 0.9)) reussi[gi] = true;
+        pts.forEach(function (a) {
+          cibles.forEach(function (c, k) { if (!touche[k] && Math.hypot(c[0] - a[0], c[1] - a[1]) < tol) touche[k] = true; });
         });
-        if (reussi.every(Boolean)) {                                   // bravo : les traits deviennent propres
+        if (touche.filter(function (x) { return !x; }).length <= reste) {     // bravo : le trait devient propre
           couche.ecoute.splice(couche.ecoute.indexOf(f), 1);
           couche.effacer(); fini();
         }
