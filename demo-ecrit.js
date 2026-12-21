@@ -252,7 +252,13 @@
     }
     return { el: el('circle', { r: 2.6, fill: NOUVEAU, stroke: '#fff', 'stroke-width': 0.8 }, svg), point: true };
   }
+  function crayonDe(L, svg) {
+    if (!svg._crayon) svg._crayon = cavalier(L, 'crayon', svg);
+    svg.appendChild(svg._crayon.el);                     // toujours par-dessus
+    return svg._crayon;
+  }
   function placer(c, x, y, k) {
+    c.pos = [x, y];
     if (c.goutte || c.point) c.el.setAttribute('transform', 'translate(' + x + ' ' + y + ')' + (k ? ' scale(' + k + ')' : ''));
     else { c.el.setAttribute('x', x - c.ox); c.el.setAttribute('y', y - c.oy); }
   }
@@ -263,7 +269,8 @@
     p.setAttribute('stroke-dashoffset', len);
     p.removeAttribute('visibility');
     var ronds = p._ronds || [null, null];
-    var c = cavalier(L, crayon ? 'crayon' : t.cavalier, v.svg);
+    // en bas, le faux crayon reste visible tout le temps (Julie, 21 déc.) : on garde le même d'un trait à l'autre
+    var c = crayon ? crayonDe(L, v.svg) : cavalier(L, t.cavalier, v.svg);
     var t0 = null, d = t.duree * 1000;
     var vis = partieVisible(L, t, p), s0 = vis[0], s1 = vis[1];
     var depart = p.getPointAtLength(s0);
@@ -274,16 +281,27 @@
       var g0 = null, GD = 900;
       placer(c, gx, gy, k0);
       var grossir = function (now) {
-        if (j !== course) { c.el.remove(); return; }
+        if (j !== course) { if (!crayon) c.el.remove(); return; }
         if (g0 === null) g0 = now;
         var u = Math.min(1, (now - g0) / GD), e = 1 - Math.pow(1 - u, 3);
         placer(c, gx + (depart.x - gx) * e, gy + (depart.y - gy) * e, k0 + (1 - k0) * e);
         if (u < 1) requestAnimationFrame(grossir); else setTimeout(function () { requestAnimationFrame(pas); }, 250);
       };
       requestAnimationFrame(grossir);
+    } else if (crayon && c.pos && Math.hypot(c.pos[0] - depart.x, c.pos[1] - depart.y) > 0.5) {
+      // le crayon se déplace jusqu'au départ du trait (crayon levé : seulement quand la lettre l'exige)
+      var p0 = c.pos.slice(), m0 = null;
+      var aller = function (now) {
+        if (j !== course) return;
+        if (m0 === null) m0 = now;
+        var u = Math.min(1, (now - m0) / 500), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        placer(c, p0[0] + (depart.x - p0[0]) * e, p0[1] + (depart.y - p0[1]) * e);
+        if (u < 1) requestAnimationFrame(aller); else requestAnimationFrame(pas);
+      };
+      requestAnimationFrame(aller);
     } else requestAnimationFrame(pas);
     function pas(now) {
-      if (j !== course) { c.el.remove(); return; }
+      if (j !== course) { if (!crayon) c.el.remove(); return; }
       if (t0 === null) { t0 = now; if (ronds[0]) ronds[0].removeAttribute('visibility'); }   // le bout rond apparaît quand le trait commence
       var u = Math.min(1, (now - t0) / d);
       var e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;   // départ et arrivée en douceur
@@ -292,7 +310,7 @@
       var q = p.getPointAtLength(Math.min(sl, s1));
       placer(c, q.x, q.y);
       if (u < 1) requestAnimationFrame(pas);
-      else { if (ronds[1]) ronds[1].removeAttribute('visibility'); setTimeout(function () { c.el.remove(); fini(); }, 350); }
+      else { if (ronds[1]) ronds[1].removeAttribute('visibility'); setTimeout(function () { if (!crayon) c.el.remove(); fini(); }, 350); }
     }
   }
 
@@ -382,6 +400,11 @@
     bas.symboles.forEach(function (l) { l.forEach(function (im) { im.style.opacity = ''; }); });   // en bas, tous les symboles dès le début
     grande.appendChild(bas.svg);
     var coucheBas = m === 'enfant' ? coucheEncre(L, bas.svg) : null;
+    if (m === 'demo') {                              // le faux crayon est là dès le début, au départ du 1er trait à faire
+      var p0 = bas.traces[depuis] || bas.traces[0];
+      var q0 = depuis > 0 ? bas.traces[depuis - 1].getPointAtLength(bas.traces[depuis - 1].getTotalLength()) : p0.getPointAtLength(0);
+      placer(crayonDe(L, bas.svg), q0.x, q0.y);
+    }
     for (var d = 0; d < depuis; d++) {              // traits déjà faits : en haut, case finie ; en bas, trait noir
       var vd = vueCase(L, d + 1);
       hauts[d].appendChild(vd.svg); montrer(vd.trace);
