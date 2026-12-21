@@ -1,5 +1,5 @@
 // Générateur de fiche « Mon prénom » (méthode ABC boum!)
-// Une colonne par lettre (1re lettre en majuscule). Rangées :
+// Une colonne par lettre (lettres telles qu'on les tape). Rangées :
 //  1) lettre complète + symboles   2) 1er trait en couleur + symboles
 //  3) symboles seuls               4) symboles de départ seulement   5) case vide
 // Le prénom reste dans le navigateur : rien n'est envoyé ni gardé.
@@ -21,14 +21,8 @@
   const avis = document.getElementById("avis");
 
   function normaliser(txt) {
-    // 1re lettre (et celle après un trait d'union) en majuscule, le reste en minuscules
-    let out = "", debut = true;
-    for (const ch of txt.trim()) {
-      if (ch === " " || ch === "-") { out += ch; debut = true; continue; }
-      out += debut ? ch.toLocaleUpperCase("fr") : ch.toLocaleLowerCase("fr");
-      debut = false;
-    }
-    return out;
+    // on garde les lettres telles qu'on les tape (majuscules et minuscules)
+    return txt.trim();
   }
 
   function lettre(ch) {

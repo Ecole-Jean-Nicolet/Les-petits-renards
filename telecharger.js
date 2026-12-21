@@ -33,12 +33,11 @@
       .concat(x.sansMajuscule ? [] : [["lettres-img/symboles/maj-" + x.l + ".png", "Lettres avec symboles/" + x.l.toUpperCase() + " majuscule.png", false]])),
   };
   const paquets = [
-    { id: "tout", nom: "Tout le matériel", detail: "Traits de base, tracés, sons, chansons et lettres avec symboles", parties: ["traits", "traces", "sons", "chansons", "symboles"] },
+    { id: "tout", nom: "Tout le matériel", detail: "Traits de base, tracés, sons et chansons", parties: ["traits", "traces", "sons", "chansons"] },
     { id: "traits", nom: "Traits de base", detail: "Les vidéos des traits, sans trait et avec trait", parties: ["traits"] },
     { id: "traces", nom: "Tracés des lettres", detail: "Majuscules et minuscules", parties: ["traces"] },
     { id: "sons", nom: "Sons des lettres", detail: "Certaines vidéos sont réservées à la classe", parties: ["sons"] },
     { id: "chansons", nom: "Chansons", detail: "Réservées à la classe", parties: ["chansons"] },
-    { id: "symboles", nom: "Lettres avec symboles", detail: "Images ABC boum! à imprimer", parties: ["symboles"] },
   ];
 
   // --- Petit fabricant de .zip (sans compression : les vidéos sont déjà compressées).
