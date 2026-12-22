@@ -146,7 +146,8 @@
     var defs = el('defs', {}, svg);
     L.traits.forEach(function (t) { dessin(L, svg, defs, t, ENCRE); joint(L, svg, t); });
     var gs = el('g', { class: 'symboles' }, svg);   // lettre du haut de la page : symboles PAR-DESSUS les traits (Julie)
-    L.traits.forEach(function (t) { t.symboles.forEach(function (nom) { symbole(L, nom, gs, false); }); });
+    var gd = el('g', { class: 'symboles' }); svg.insertBefore(gd, defs.nextSibling);   // sauf « dessous: true » (ver du g, derrière la lettre dans le Notebook)
+    L.traits.forEach(function (t) { t.symboles.forEach(function (nom) { symbole(L, nom, L.symboles[nom].dessous ? gd : gs, false); }); });
     return svg;
   }
   // Case n du haut : les traits déjà faits (pâles) + le nouveau trait en gris,
@@ -231,6 +232,13 @@
   function cavalier(L, type, svg) {
     // point d'accroche : « poignee » du symbole lui-même, sinon POIGNEE (chapeau, fusée)
     var pg = (L.symboles[type] && L.symboles[type].poignee) || POIGNEE[type];
+    var pv = L.symboles[type] && L.symboles[type].pivot;
+    if (pv) {
+      // personnage qui reste à sa place et tourne autour de son pivot en suivant le bout du trait (vire-vent du f)
+      var sv = L.symboles[type];
+      return { el: el('image', { href: sv.src, x: sv.x, y: sv.y, width: sv.w, height: sv.h }, svg),
+               pivot: [sv.x + sv.w * pv[0], sv.y + sv.h * pv[1]], a0: null, ang: 0 };
+    }
     if (pg) {
       var s = L.symboles[type];
       return { el: el('image', { href: s.src, width: s.w, height: s.h }, svg), ox: s.w * pg[0], oy: s.h * pg[1] };
@@ -259,6 +267,13 @@
   }
   function placer(c, x, y, k) {
     c.pos = [x, y];
+    if (c.pivot) {
+      var a = Math.atan2(y - c.pivot[1], x - c.pivot[0]) * 180 / Math.PI;
+      if (c.a0 === null) { c.a0 = a; c.prec = a; }
+      var da = a - c.prec; da -= 360 * Math.round(da / 360); c.prec = a; c.ang += da;   // sans saut à ±180°
+      c.el.setAttribute('transform', 'rotate(' + c.ang.toFixed(2) + ' ' + c.pivot[0] + ' ' + c.pivot[1] + ')');
+      return;
+    }
     if (c.goutte || c.point) c.el.setAttribute('transform', 'translate(' + x + ' ' + y + ')' + (k ? ' scale(' + k + ')' : ''));
     else { c.el.setAttribute('x', x - c.ox); c.el.setAttribute('y', y - c.oy); }
   }
@@ -274,7 +289,8 @@
     var t0 = null, d = t.duree * 1000;
     var vis = partieVisible(L, t, p), s0 = vis[0], s1 = vis[1];
     var depart = p.getPointAtLength(s0);
-    var n = L.symboles.nuage;
+    // le nuage du trait (ex. 2e nuage du H), sinon « nuage »
+    var n = t.symboles.map(function (s) { return L.symboles[s]; }).filter(function (s) { return s && s.goutte; })[0] || L.symboles.nuage;
     if (c.goutte && n && n.goutte) {
       // la petite goutte du nuage grossit, devient bleue et se place en haut du trait, puis elle descend
       var gx = n.x + n.goutte[0] * n.w, gy = n.y + n.goutte[1] * n.h, k0 = n.goutte[2] * n.h / 9.6;
@@ -493,7 +509,7 @@
     var ep = (L.epaisseur || 49) * L.echelle;
     var g = el('g', { class: 'encre' }, svg), trait = null, pts = null;
     // effacer : vide l'encre ; si le crayon est encore posé, son trait continue à partir d'ici
-    var couche = { g: g, ecoute: [], attente: [], effacer: function () {
+    var couche = { g: g, ecoute: [], attente: [], depasse: false, pose: function () { return !!trait; }, effacer: function () {
       g.innerHTML = ''; couche.attente = []; rat = null;
       if (trait) { pts = [pts[pts.length - 1]]; trait = nouveauTrait(); }
     } };
@@ -509,6 +525,7 @@
                                           'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g); rat._p = []; }
         rat._p.push(q); rat.setAttribute('points', rat._p.map(function (a) { return a.join(','); }).join(' '));
         dernier = q; avertir(q);
+        couche.depasse = false;                          // la démo est arrivée là : c'est bien la suite, sans lever
       }
       if (!couche.attente.length && rat) {             // rattrapé : le crayon continue à partir d'ici
         if (trait && dernier) { pts = [dernier]; trait = nouveauTrait(); }
@@ -552,6 +569,7 @@
         }
       }
       if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId);
+      couche.depasse = false;                               // nouveau trait de crayon
       svg.appendChild(g);                                   // l'encre toujours par-dessus
       pts = [point(e)];
       trait = nouveauTrait();
@@ -579,6 +597,10 @@
       if (e && doigts[e.pointerId]) retireDoigt(e);
       if (!trait) return;
       trait = null;
+      // Crayon LEVÉ juste après un trait réussi (Julie, 21 déc.) : ce qui dépassait au bout de ce trait n'est pas
+      // le début du suivant ; on le jette au lieu de le faire apparaître plus tard pendant la démo du trait suivant.
+      // Crayon GARDÉ posé : la suite reste en attente et apparaît quand la démo y arrive (trait sans lever).
+      if (couche.depasse) { couche.attente = []; rat = null; couche.depasse = false; }
       if (couche.leve) couche.leve();                    // crayon levé : si le trait est presque fini, c'est réussi
     }
     svg.addEventListener('pointerup', haut); svg.addEventListener('pointercancel', haut);
@@ -604,7 +626,8 @@
           fait = true;
           couche.ecoute.splice(couche.ecoute.indexOf(f), 1);
           couche.verifier = null; couche.leve = null;
-          couche.effacer(); fini();
+          couche.effacer(); couche.depasse = couche.pose();   // crayon encore posé : la suite est « en trop » s'il le lève
+          fini();
         }
       }
       function f(pts) {

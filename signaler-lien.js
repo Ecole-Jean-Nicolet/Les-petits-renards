@@ -1,0 +1,26 @@
+// Petit lien discret « Signaler un bug » en bas à droite de chaque page.
+// Il mène à signaler.html en gardant l'adresse exacte de la page (avec le #).
+(function () {
+  if (/signaler\.html$/.test(location.pathname)) return;
+  function ajouter() {
+    if (document.getElementById("lien-signaler")) return;
+    const a = document.createElement("a");
+    a.id = "lien-signaler";
+    a.textContent = "Signaler les bugs";
+    a.href = "signaler.html";
+    a.addEventListener("click", function () {
+      a.href = "signaler.html?page=" + encodeURIComponent(location.href) +
+        "&titre=" + encodeURIComponent(document.title);
+    });
+    a.style.cssText = "position:fixed;right:6px;bottom:4px;z-index:2147483000;" +
+      "font:11px system-ui,sans-serif;color:#fff;opacity:.28;text-decoration:none;" +
+      "padding:3px 6px;border-radius:6px;background:rgba(0,0,0,.25)";
+    a.onmouseenter = function () { a.style.opacity = ".9"; };
+    a.onmouseleave = function () { a.style.opacity = ".28"; };
+    const st = document.createElement("style");
+    st.textContent = "@media print{#lien-signaler{display:none!important}}";
+    document.head.appendChild(st);
+    document.body.appendChild(a);
+  }
+  if (document.body) ajouter(); else document.addEventListener("DOMContentLoaded", ajouter);
+})();

@@ -68,7 +68,7 @@ window.LETTRES = [
   const b = { a: "a", e: "e", f: "f", i: "i", j: "j", l: "l", m: "m", n: "n", o: "o", r: "r", s: "s", u: "u", v: "v", y: "i", z: "z" };
   // Vidéos du son (histoire de la forêt) : lettres/[Lettre]/« a son.mp4 ».
   // sons : vidéos libres de droit, ouvertes à tous. sonsCode : vidéos qui demandent le code de la classe.
-  const sons = "abcdehijkloqr", sonsCode = "fgmnpstuvxyz"; // k et q : vidéo du c (même son)
+  const sons = "abcdehijkloqru", sonsCode = "fgmnpstvxyz"; // k et q : vidéo du c (même son)
   // Chansons de Karine (lettres/[Lettre]/« o chanson.mp4 », image : lettres-img/chanson-o.jpg) : demandent le code de la classe.
   const chansons = "io";
   window.LETTRES.forEach(function (x) { if (chansons.indexOf(x.l) >= 0) x.chanson = true; if (sons.indexOf(x.l) >= 0) x.son = true; if (sonsCode.indexOf(x.l) >= 0) x.son = x.sonCode = true; if (b[x.l]) x.bouche = "bouche-" + b[x.l] + ".jpg"; if (perso.indexOf(x.l) >= 0) x.personnage = "perso-" + x.l + ".png"; });
