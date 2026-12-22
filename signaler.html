@@ -2,102 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Signaler un bug</title>
 <meta name="robots" content="noindex">
-<style>
-* { box-sizing: border-box; }
-html, body { margin: 0; background: #000; color: #fff; }
-body { font-family: system-ui, sans-serif; min-height: 100vh; }
-main { max-width: 720px; margin: 0 auto; padding: 20px; }
-h1 { font-weight: 600; font-size: 1.7rem; margin: 22px 0 4px; }
-.aide { color: #bbb; margin: 0 0 18px; line-height: 1.45; }
-label { display: block; margin: 16px 0 6px; font-weight: 600; }
-input, textarea { width: 100%; font: inherit; font-size: 1.05rem; background: #161616; color: #fff;
-  border: 1px solid #444; border-radius: 10px; padding: 10px 12px; }
-textarea { min-height: 180px; resize: vertical; }
-.page { color: #9ad; word-break: break-all; font-size: .95rem; }
-.boutons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
-button, .bouton { font: inherit; font-size: 1.05rem; border-radius: 999px; padding: 10px 20px; cursor: pointer;
-  border: 1px solid #555; background: #2a2a2a; color: #fff; text-decoration: none; }
-button.principal { background: #ff2a2a; border-color: #ff2a2a; font-weight: 600; }
-#etat { margin-top: 16px; color: #8f8; min-height: 1.4em; }
-details { margin-top: 28px; color: #bbb; }
-</style>
+<meta http-equiv="refresh" content="0; url=https://docs.google.com/forms/d/e/1FAIpQLSdlO7eFxH5OTe9fgp7Mh8VSkiAcxYTSigdq-DT0ozMnBdaNfQ/viewform">
 </head>
-<body>
-<main>
-  <a class="bouton" id="retour" href="index.html">← Retour au site</a>
-  <h1>Signaler un bug</h1>
-  <p class="aide">Écris ce qui ne marche pas ou ce qui est à changer, puis appuie sur « Envoyer ». Merci !</p>
-
-  <label>Page concernée</label>
-  <div class="page" id="page">—</div>
-
-  <label for="quoi">Qu'est-ce qui ne va pas ?</label>
-  <textarea id="quoi" placeholder="Ex. : dans la démo du g, le ver commence trop haut…"></textarea>
-
-  <label for="sujet">Titre court (facultatif)</label>
-  <input id="sujet" placeholder="Ex. : démo g, ver trop haut">
-  <input id="site-web" name="site-web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
-
-  <div class="boutons">
-    <button class="principal" id="envoyer">Envoyer</button>
-  </div>
-  <div id="etat"></div>
-
-</main>
-<script>
-(function () {
-  const DEPOT = "https://github.com/Ecole-Jean-Nicolet/Traits-lettres-et-vocabulaire/issues/new";
-  const p = new URLSearchParams(location.search);
-  const page = p.get("page") || "";
-  const titrePage = p.get("titre") || "";
-  const $ = (id) => document.getElementById(id);
-  $("page").textContent = page ? (titrePage ? titrePage + " — " : "") + page : "(page inconnue)";
-  if (page) $("retour").href = page;
-
-  // Brouillon gardé sur l'appareil.
-  const CLE_BROUILLON = "brouillon-bug";
-  try {
-    const b = JSON.parse(localStorage.getItem(CLE_BROUILLON) || "null");
-    if (b && b.page === page) { $("quoi").value = b.quoi || ""; $("sujet").value = b.sujet || ""; }
-  } catch (e) {}
-  function garder() {
-    try { localStorage.setItem(CLE_BROUILLON, JSON.stringify({ page, quoi: $("quoi").value, sujet: $("sujet").value })); } catch (e) {}
-  }
-  $("quoi").addEventListener("input", garder);
-  $("sujet").addEventListener("input", garder);
-
-  const LIEN = "https://github.com/Ecole-Jean-Nicolet/Traits-lettres-et-vocabulaire/issues/new";
-  function etat(texte, couleur) { $("etat").style.color = couleur; $("etat").textContent = texte; }
-
-  $("envoyer").addEventListener("click", function () {
-    const quoi = $("quoi").value.trim().slice(0, 5000);
-    if (!quoi) { etat("Écris d'abord ce qui ne va pas.", "#fc8"); $("quoi").focus(); return; }
-    if ($("site-web").value) { etat("Merci ! Le bug est envoyé.", "#8f8"); return; } // robot
-    let sujet = $("sujet").value.trim().slice(0, 100);
-    if (!sujet) sujet = quoi.split("\n")[0].slice(0, 70);
-    let chemin = "";
-    try { const u = new URL(page); chemin = u.pathname.split("/").pop() + u.hash; } catch (e) {}
-    const titre = "[Bug] " + (chemin ? chemin + " : " : "") + sujet;
-    const corps = [
-      quoi, "", "---",
-      "**Page :** " + (page || "inconnue"),
-      titrePage ? "**Titre de la page :** " + titrePage : "",
-      "**Écran :** " + screen.width + "×" + screen.height + " (fenêtre " + innerWidth + "×" + innerHeight + ")",
-      "**Appareil :** " + navigator.userAgent,
-      "**Date :** " + new Date().toLocaleString("fr-CA"),
-      "", "_Envoyé avec le bouton « Signaler les bugs » du site._"
-    ].filter((l, i, t) => l !== "" || t[i - 1] !== "").join("\n");
-
-    // Pour l'instant : ouvre GitHub pré-rempli (sera remplacé par un formulaire sans compte).
-    window.open(LIEN + "?title=" + encodeURIComponent(titre) + "&body=" + encodeURIComponent(corps), "_blank", "noopener");
-    etat("GitHub est ouvert dans un nouvel onglet : appuie sur « Create ».", "#8f8");
-    try { localStorage.removeItem(CLE_BROUILLON); } catch (e) {}
-    $("quoi").value = ""; $("sujet").value = "";
-  });
-})();
-</script>
+<body style="background:#000;color:#fff;font-family:system-ui,sans-serif">
+<p><a style="color:#9ad" href="https://docs.google.com/forms/d/e/1FAIpQLSdlO7eFxH5OTe9fgp7Mh8VSkiAcxYTSigdq-DT0ozMnBdaNfQ/viewform">Signaler un bug</a></p>
 </body>
 </html>

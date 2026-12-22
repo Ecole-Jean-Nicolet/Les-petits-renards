@@ -10,7 +10,7 @@
     origine: [431.254, 134.198], echelle: 0.072571,
     cadre: [431.44, 122.54, 76.0, 124.0],
     symboles: {
-      nuage: { src: 'demo-ecrit-img/l-min-nuage.png', x: 454.33, y: 138.95, w: 30.23, h: 18.7, goutte: [0.497, 0.877, 0.233] }
+      nuage: { src: 'demo-ecrit-img/l-min-nuage.png', x: 454.33, y: 138.95, w: 30.23, h: 18.7, goutte: [0.497, 0.877, 0.233], dessous: true }
     },
     traits: [
       { nom: "la goutte de pluie", couleur: '#0001f2', symboles: ['nuage'], cavalier: 'goutte', duree: 1.8,
