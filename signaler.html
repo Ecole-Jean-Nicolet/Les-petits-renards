@@ -29,8 +29,7 @@ details { margin-top: 28px; color: #bbb; }
 <main>
   <a class="bouton" id="retour" href="index.html">← Retour au site</a>
   <h1>Signaler un bug</h1>
-  <p class="aide">Écris ce qui ne marche pas ou ce qui est à changer. En appuyant sur « Envoyer », GitHub s'ouvre
-  dans un nouvel onglet avec tout déjà rempli : il reste à appuyer sur <b>Create</b> (ou « Créer »).</p>
+  <p class="aide">Écris ce qui ne marche pas ou ce qui est à changer, puis appuie sur « Envoyer ». Merci !</p>
 
   <label>Page concernée</label>
   <div class="page" id="page">—</div>
@@ -40,17 +39,13 @@ details { margin-top: 28px; color: #bbb; }
 
   <label for="sujet">Titre court (facultatif)</label>
   <input id="sujet" placeholder="Ex. : démo g, ver trop haut">
+  <input id="site-web" name="site-web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 
   <div class="boutons">
-    <button class="principal" id="envoyer">Envoyer sur GitHub</button>
+    <button class="principal" id="envoyer">Envoyer</button>
   </div>
   <div id="etat"></div>
 
-  <details>
-    <summary>Comment ça marche</summary>
-    <p>Chaque bug est enregistré dans un dépôt GitHub privé : personne d'autre ne peut le voir.
-    Il faut être connectée à GitHub (compte Ecole-Jean-Nicolet). Le texte est gardé sur cet appareil tant qu'il n'est pas envoyé.</p>
-  </details>
 </main>
 <script>
 (function () {
@@ -63,24 +58,29 @@ details { margin-top: 28px; color: #bbb; }
   if (page) $("retour").href = page;
 
   // Brouillon gardé sur l'appareil.
-  const CLE = "brouillon-bug";
+  const CLE_BROUILLON = "brouillon-bug";
   try {
-    const b = JSON.parse(localStorage.getItem(CLE) || "null");
+    const b = JSON.parse(localStorage.getItem(CLE_BROUILLON) || "null");
     if (b && b.page === page) { $("quoi").value = b.quoi || ""; $("sujet").value = b.sujet || ""; }
   } catch (e) {}
   function garder() {
-    try { localStorage.setItem(CLE, JSON.stringify({ page, quoi: $("quoi").value, sujet: $("sujet").value })); } catch (e) {}
+    try { localStorage.setItem(CLE_BROUILLON, JSON.stringify({ page, quoi: $("quoi").value, sujet: $("sujet").value })); } catch (e) {}
   }
   $("quoi").addEventListener("input", garder);
   $("sujet").addEventListener("input", garder);
 
+  const LIEN = "https://github.com/Ecole-Jean-Nicolet/Traits-lettres-et-vocabulaire/issues/new";
+  function etat(texte, couleur) { $("etat").style.color = couleur; $("etat").textContent = texte; }
+
   $("envoyer").addEventListener("click", function () {
-    const quoi = $("quoi").value.trim();
-    if (!quoi) { $("etat").style.color = "#fc8"; $("etat").textContent = "Écris d'abord ce qui ne va pas."; $("quoi").focus(); return; }
-    let sujet = $("sujet").value.trim();
+    const quoi = $("quoi").value.trim().slice(0, 5000);
+    if (!quoi) { etat("Écris d'abord ce qui ne va pas.", "#fc8"); $("quoi").focus(); return; }
+    if ($("site-web").value) { etat("Merci ! Le bug est envoyé.", "#8f8"); return; } // robot
+    let sujet = $("sujet").value.trim().slice(0, 100);
     if (!sujet) sujet = quoi.split("\n")[0].slice(0, 70);
     let chemin = "";
     try { const u = new URL(page); chemin = u.pathname.split("/").pop() + u.hash; } catch (e) {}
+    const titre = "[Bug] " + (chemin ? chemin + " : " : "") + sujet;
     const corps = [
       quoi, "", "---",
       "**Page :** " + (page || "inconnue"),
@@ -90,12 +90,11 @@ details { margin-top: 28px; color: #bbb; }
       "**Date :** " + new Date().toLocaleString("fr-CA"),
       "", "_Envoyé avec le bouton « Signaler les bugs » du site._"
     ].filter((l, i, t) => l !== "" || t[i - 1] !== "").join("\n");
-    const url = DEPOT + "?labels=bug&title=" + encodeURIComponent("[Bug] " + (chemin ? chemin + " : " : "") + sujet) +
-      "&body=" + encodeURIComponent(corps);
-    window.open(url, "_blank", "noopener");
-    $("etat").style.color = "#8f8";
-    $("etat").textContent = "GitHub est ouvert dans un nouvel onglet : appuie sur « Create » pour enregistrer le bug.";
-    try { localStorage.removeItem(CLE); } catch (e) {}
+
+    // Pour l'instant : ouvre GitHub pré-rempli (sera remplacé par un formulaire sans compte).
+    window.open(LIEN + "?title=" + encodeURIComponent(titre) + "&body=" + encodeURIComponent(corps), "_blank", "noopener");
+    etat("GitHub est ouvert dans un nouvel onglet : appuie sur « Create ».", "#8f8");
+    try { localStorage.removeItem(CLE_BROUILLON); } catch (e) {}
     $("quoi").value = ""; $("sujet").value = "";
   });
 })();
