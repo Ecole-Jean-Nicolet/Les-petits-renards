@@ -2,7 +2,7 @@
 // Il ouvre le formulaire Google de Julie (réponses privées), avec la page déjà écrite dans « Page ».
 (function () {
   const FORMULAIRE = "https://docs.google.com/forms/d/e/1FAIpQLSdlO7eFxH5OTe9fgp7Mh8VSkiAcxYTSigdq-DT0ozMnBdaNfQ/viewform";
-  const CHAMP_PAGE = "entry.1993918442";
+  const CHAMP_PAGE = "entry.1699516736";
   function lien() {
     return FORMULAIRE + "?usp=pp_url&" + CHAMP_PAGE + "=" + encodeURIComponent(document.title + " — " + location.href);
   }
