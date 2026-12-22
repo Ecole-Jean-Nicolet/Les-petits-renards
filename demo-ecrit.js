@@ -448,8 +448,10 @@
       etape = i;
       etat('regarde');
       if (m === 'enfant') {
-        // guide pâle et vérification prêts dès la démo : l'enfant peut tracer en même temps qu'elle
+        // vérification prête dès la démo : l'enfant peut tracer en même temps qu'elle.
+        // PAS de trait pâle à suivre en bas (Julie, 22 déc. : rien en pâle avant de tracer dans « À moi »)
         var guide = dessin(L, bas.svg, null, t, PALE);
+        guide.parentNode.setAttribute('visibility', 'hidden');
         bas.svg.insertBefore(guide.parentNode, bas.svg.firstChild);
         var pb = bas.traces[i], lb = pb.getTotalLength(), ep = L.epaisseur * L.echelle, ech = [];
         for (var k = 0; k <= 60; k++) { var qk = pb.getPointAtLength(lb * k / 60); ech.push([qk.x, qk.y, k / 60]); }
