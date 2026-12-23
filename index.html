@@ -5,16 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les petits renards de Sophie</title>
 <meta name="claude:search" content="Site de classe qui regroupe des vidéos animées des traits de base pour apprendre à écrire. On choisit une affiche dans une mosaïque pour voir la vidéo du trait, avec ou sans trait, qui s'agrandit en la touchant. Fond noir, affiches en noir et blanc aux bordures de couleur.">
-<link rel="stylesheet" href="style.css?v=638a609a">
+<link rel="stylesheet" href="style.css?v=8e61a584">
 </head>
 <body>
 <main id="app"></main>
 
 <div id="lecteur" hidden>
   <div class="lecteur-boite">
+    <div id="majuscule-son" aria-hidden="true"></div>
+    <div id="lettre-son" aria-hidden="true"></div>
     <div class="ecran">
       <video id="video-sans" playsinline preload="auto"></video>
       <video id="video-avec" playsinline preload="auto"></video>
+      <div id="picto-seul"><img alt=""></div>
       <canvas id="encre"></canvas>
       <div id="voile"></div>
       <div id="anneau"></div>
@@ -34,10 +37,10 @@
 <div id="message" hidden></div>
 
 <script src="chiffre.js?v=54230b4a"></script>
-<script src="donnees.js?v=36fac22f"></script>
+<script src="donnees.js?v=c2fe4fc2"></script>
 <script src="demo-ecrit-lien.js?v=760e83bd"></script>
 <script src="prenom-lien.js?v=8106c0f5"></script>
-<script src="app.js?v=98dbb24d"></script>
+<script src="app.js?v=e66dd3e8"></script>
 <script src="signaler-lien.js?v=0e440cd6"></script>
 </body>
 </html>

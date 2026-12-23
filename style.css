@@ -79,6 +79,24 @@ h2.titre-page { font-weight: normal; text-align: center; font-size: clamp(1.6rem
 .ecran { --ar: 0.7416; position: relative; height: min(calc(100vh - 90px), calc(94vw / var(--ar))); aspect-ratio: var(--ar); background: #fff; border-radius: 8px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .ecran video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
 .ecran video.visible { opacity: 1; }
+/* Vidéo du son avec la lettre : espace noir gardé au-dessus de la vidéo, d'où la lettre glisse sur le picto. */
+.lecteur-boite { --haut: 0px; }
+.lecteur-boite.avec-lettre { --haut: min(24vh, 190px); padding-top: var(--haut); }
+.lecteur-boite.avec-lettre .ecran { height: min(calc(100vh - 100px - var(--haut)), calc(94vw / var(--ar))); }
+#lecteur.fond-noir { background: #000; }
+#lettre-son .bord { opacity: 0; fill: #fff; stroke: #fff; stroke-linejoin: round; }
+#lettre-son { position: absolute; left: 0; top: 0; z-index: 7; transform-origin: 0 0; opacity: 0; pointer-events: none; }
+#majuscule-son { position: absolute; opacity: 0; transition: opacity .5s; pointer-events: none; }
+#majuscule-son.visible { opacity: 1; }
+#picto-seul { position: absolute; opacity: 0; transition: opacity .9s ease-in-out; pointer-events: none; border-radius: 1.5%; z-index: 3; overflow: hidden; background: #fefbfd; }
+#picto-seul img { display: block; width: 100%; height: 100%; transition: transform 1s ease-in-out; }
+#picto-seul.visible { opacity: 1; }
+#majuscule-son svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#lettre-son svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#lettre-son.visible { opacity: 1; }
+#lettre-son.posee svg { animation: lettre-posee .5s ease-in-out; }
+@keyframes lettre-posee { 50% { transform: scale(1.12); } }
+#lettre-son svg { transform-origin: 50% 50%; }
 .lecteur-barre { display: flex; gap: 16px; align-items: center; font-size: 1.4rem; }
 .gros-jouer { position: absolute; top: calc(50% - 60px); left: calc(50% - 60px); width: 120px; height: 120px; border-radius: 50%; border: 0; background: rgba(40,40,40,.8); color: #fff; font-size: 56px; padding-left: 10px; cursor: pointer; }
 
