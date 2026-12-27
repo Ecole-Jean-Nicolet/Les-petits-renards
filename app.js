@@ -232,11 +232,13 @@
   const pictoLettre = pictoSeul.querySelector("img");
   const ESPACE = 275; // entre la majuscule et la minuscule, en millièmes de la hauteur de la majuscule
   const voix = new Audio();
-  let ls = null, etape = "", pauseVoulue = false, tour = 0;
+  let ls = null, etape = "", pauseVoulue = false, tour = 0, gestesVideo = [];
   // ou : "haut" (à côté de la majuscule), "pose" (sur la lettre du picto) ou "grand" (remplit la carte du picto).
   function placerLettre(ou) {
     const w = ecran.offsetWidth, x0 = ecran.offsetLeft, y0 = ecran.offsetTop;
-    const hautMaj = y0 * 0.8, largeMaj = hautMaj * ls.largeurMaj / 1000, sol = y0 * 0.9;
+    // Une lettre qui descend sous la ligne (g, j, p, q, y) : les deux rapetissent pour ne pas toucher la vidéo.
+    const descente = ls.bas < -0.05 ? -ls.bas : 0;
+    const hautMaj = y0 * 0.8 / (1 + descente), largeMaj = hautMaj * ls.largeurMaj / 1000, sol = y0 * 0.9 - descente * hautMaj;
     const haut = hautMaj * ls.haut, large = haut * ls.largeur / 1000, espace = hautMaj * ESPACE / 1000;
     const gauche = x0 + (w - largeMaj - espace - large) / 2;
     majuscule.style.left = gauche + "px"; majuscule.style.top = sol - hautMaj + "px";
@@ -244,8 +246,9 @@
     lettre.style.width = large + "px"; lettre.style.height = haut + "px";
     let x = gauche + largeMaj + espace, y = sol - ls.bas * hautMaj - haut, k = 1;
     const [px, py, ph] = ls.pose, [cx, cy, cl, ch] = ls.carte;
-    // Agrandissement qui remplit environ les trois quarts de la carte, épaisseur du trait comprise.
-    const zoom = ou === "grand" ? 0.76 * ch / (ph * (1 + ls.epais / 1000)) : 1;
+    // Agrandissement qui remplit environ les trois quarts de la carte, épaisseur du trait comprise
+    // (« remplir » : une autre part, quand la lettre du picto est déjà aussi grande que ça, comme le h).
+    const zoom = ou === "grand" ? (ls.remplir || 0.76) * ch / (ph * (1 + ls.epais / 1000)) : 1;
     if (ou !== "haut") {
       const u = w / 1280, h = ph * u * zoom;
       const mx = ou === "grand" ? cx + cl / 2 : px, my = ou === "grand" ? cy + ch / 2 : py;
@@ -260,6 +263,22 @@
     const e = ou === "haut" ? 24 : ls.epais;
     lettre.querySelector(".encre-lettre").style.strokeWidth = e;
     lettre.querySelector(".bord").style.strokeWidth = e + 56;
+  }
+  // Une lettre qui a une « forme » (outils/lettre-sur-picto/forme_picto.py) passe de la forme de la police (t = 0)
+  // à la forme exacte de la lettre du picto (t = 1). Safari ne sait pas animer un tracé en CSS : on le redessine.
+  function formerLettre(t) {
+    if (!ls.forme) return;
+    const d = ls.forme.map(([police, picto]) => "M" + police.map((v, i) => (v + (picto[i] - v) * t).toFixed(1)).join(" ") + "Z").join("");
+    lettre.querySelectorAll("path").forEach((p) => p.setAttribute("d", d));
+  }
+  function changerForme(duree) {
+    const l = ls, debut = performance.now();
+    (function pas() {
+      if (ls !== l || etape !== "glisse") return;
+      const t = Math.min(1, (performance.now() - debut) / duree);
+      formerLettre((1 - Math.cos(Math.PI * t)) / 2);
+      if (t < 1) requestAnimationFrame(pas);
+    })();
   }
   // Joue un enregistrement, puis appelle la suite (même si le son ne part pas). Sans enregistrement : on attend.
   function dire(fichier, attente, suite) {
@@ -278,6 +297,7 @@
   function commencerLettre() {
     etape = "debut";
     pauseVoulue = false;
+    gestesVideo = [];
     boutonPause.textContent = "⏸ Pause";
     lettre.style.transition = "none";
     lettre.classList.remove("visible", "posee");
@@ -287,7 +307,9 @@
     ["left", "top", "width", "height"].forEach((c, i) => { pictoSeul.style[c] = ls.carte[i] / (i % 2 ? 7.2 : 12.8) + "%"; });
     majuscule.innerHTML = '<svg viewBox="0 0 ' + ls.largeurMaj + ' 1000"><path d="' + ls.traceMaj + '" fill="' + ls.couleur + '" stroke="' + ls.couleur + '" stroke-width="24" stroke-linejoin="round"></path>' +
       '<path transform="translate(' + (ls.largeurMaj + ESPACE) + " " + 1000 * (1 - ls.haut - ls.bas) + ") scale(" + ls.haut + ')" d="' + ls.trace + '" fill="' + ls.couleur + '" stroke="' + ls.couleur + '" stroke-width="24" stroke-linejoin="round"></path></svg>';
-    lettre.innerHTML = '<svg viewBox="0 0 ' + ls.largeur + ' 1000"><path class="bord" d="' + ls.trace + '"></path><path class="encre-lettre" d="' + ls.trace + '" fill="' + ls.couleur + '" stroke="' + ls.couleur + '" stroke-width="0" stroke-linejoin="round"></path></svg>';
+    // Marge autour de la lettre : sur iPhone, ce qui dépasse du cadre est coupé (bord blanc, forme plus large du picto).
+    const M = 250, L = ls.largeur;
+    lettre.innerHTML = '<svg style="position:absolute;left:' + -100 * M / L + "%;top:" + -M / 10 + "%;width:" + 100 * (L + 2 * M) / L + "%;height:" + (1000 + 2 * M) / 10 + '%" viewBox="' + [-M, -M, L + 2 * M, 1000 + 2 * M].join(" ") + '"><path class="bord" d="' + ls.trace + '"></path><path class="encre-lettre" d="' + ls.trace + '" fill="' + ls.couleur + '" stroke="' + ls.couleur + '" stroke-width="0" stroke-linejoin="round"></path></svg>';
     placerLettre("haut");
     void majuscule.offsetWidth;
     majuscule.classList.add("visible");
@@ -298,9 +320,11 @@
     if (!gestes.length) return;
     minuterie = setTimeout(() => { gestes[0][1](); enchainer(gestes.slice(1)); }, gestes[0][0]);
   }
+  // « tenue » (LETTRES_SON) : l'image du picto dure assez longtemps dans la vidéo, avec la musique et les bruitages.
+  // La vidéo ne s'arrête pas (Julie : la musique ne doit jamais arrêter) et les gestes suivent son temps (surveiller).
   function glisserLettre() {
     etape = "glisse";
-    arreterVideo();
+    if (!ls.tenue) arreterVideo();
     const bord = lettre.querySelector(".bord");
     // La copie part de la minuscule, qui reste en haut.
     lettre.style.transition = "none";
@@ -309,16 +333,19 @@
     lettre.style.transition = "transform 1.6s ease-in-out, opacity .8s";
     lettre.querySelectorAll("path").forEach((p) => { p.style.transition = "stroke-width 1.6s ease-in-out, opacity .3s"; });
     placerLettre("pose");
+    changerForme(1500);
     // Bruitages : un seul fichier calé sur les gestes ci-dessous (code/outils/lettre-sur-picto/bruitages.py).
     tour++;
     voix.onended = voix.onerror = null;
-    voix.src = "voix-son/bruitages.mp3";
-    const p = voix.play();
-    if (p && p.catch) p.catch(() => {});
+    if (!ls.tenue) {
+      voix.src = "voix-son/bruitages.mp3";
+      const p = voix.play();
+      if (p && p.catch) p.catch(() => {});
+    }
     // Bord blanc seulement en chemin : la lettre a la couleur du fond de la vidéo, sans lui on ne la verrait plus.
     // Il disparaît en arrivant sur le picto (Julie).
     bord.style.opacity = 1;
-    enchainer([
+    const gestes = [
       [800, () => { bord.style.opacity = 0; }],
       [800, () => { lettre.classList.add("posee"); }],
       [600, () => { pictoSeul.classList.add("visible"); }],       // 2,2 s : le picto s'efface, sauf la lettre
@@ -326,8 +353,11 @@
       [2100, () => { placerLettre("pose"); }],                    // 5,3 s : elle rapetisse
       [1400, () => { pictoSeul.classList.remove("visible"); }],   // 6,7 s : le picto revient
       [1400, () => { lettre.classList.remove("visible"); }],      // 8,1 s : la lettre de couleur s'efface
-      [1200, () => { etape = "bouche"; repartir(); }]
-    ]);
+      [1200, () => { etape = "bouche"; if (!ls.tenue) repartir(); }]
+    ];
+    if (!ls.tenue) { enchainer(gestes); return; }
+    let t = ls.picto;
+    gestesVideo = gestes.map(([ms, geste]) => [t += ms / 1000, geste]);
   }
   function demanderQui() {
     etape = "qui";
@@ -335,7 +365,7 @@
     arreterVideo();
     dire("voix-son/qui-fait-le-son.mp3", 1500, () => { etape = "suite"; repartir(); });
   }
-  function arreterLettre() { tour++; voix.pause(); ls = null; etape = ""; pauseVoulue = false; lettre.classList.remove("visible", "posee"); lettre.innerHTML = ""; majuscule.classList.remove("visible"); majuscule.innerHTML = ""; pictoSeul.classList.remove("visible"); boite.classList.remove("avec-lettre"); }
+  function arreterLettre() { tour++; voix.pause(); ls = null; etape = ""; pauseVoulue = false; gestesVideo = []; lettre.classList.remove("visible", "posee"); lettre.innerHTML = ""; majuscule.classList.remove("visible"); majuscule.innerHTML = ""; pictoSeul.classList.remove("visible"); boite.classList.remove("avec-lettre"); }
   window.addEventListener("resize", () => {
     if (!ls || lecteur.hidden) return;
     lettre.style.transition = "none";
@@ -398,6 +428,7 @@
   function surveiller() {
     if (ls && !lecteur.hidden && !vSans.paused) {
       if (etape === "picto" && vSans.currentTime >= ls.picto) glisserLettre();
+      else if (etape === "glisse" && gestesVideo.length && vSans.currentTime >= gestesVideo[0][0]) gestesVideo.shift()[1]();
       else if (etape === "bouche" && vSans.currentTime >= ls.bouche) demanderQui();
     }
     if (!lecteur.hidden && active === vSans && !vSans.paused && seq && seq.finSans && vSans.currentTime >= seq.finSans) {
@@ -459,7 +490,7 @@
     if (crayon.classList.contains("visible")) return;
     // En pause, l'image reste libre (pas de gros bouton au milieu) pour montrer quelque chose aux élèves (Julie).
     // Pendant que la lettre apparaît ou glisse, la vidéo est déjà arrêtée : la pause prend effet à la fin du geste.
-    if (ls && ["debut", "glisse", "qui"].includes(etape)) {
+    if (ls && ["debut", "glisse", "qui"].includes(etape) && !(etape === "glisse" && ls.tenue)) {
       pauseVoulue = !pauseVoulue;
       boutonPause.textContent = pauseVoulue ? "▶ Jouer" : "⏸ Pause";
       return;
