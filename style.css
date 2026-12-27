@@ -84,10 +84,14 @@ h2.titre-page { font-weight: normal; text-align: center; font-size: clamp(1.6rem
 .lecteur-boite.avec-lettre { --haut: min(24vh, 190px); padding-top: var(--haut); }
 .lecteur-boite.avec-lettre .ecran { height: min(calc(100vh - 100px - var(--haut)), calc(94vw / var(--ar))); }
 #lecteur.fond-noir { background: #000; }
+/* Sans cela, un mince contour blanc paraît autour des vidéos à fond noir (Julie, z). */
+#lecteur.fond-noir .ecran { background: #000; }
 #lettre-son .bord { opacity: 0; fill: #fff; stroke: #fff; stroke-linejoin: round; }
 #lettre-son { position: absolute; left: 0; top: 0; z-index: 7; transform-origin: 0 0; opacity: 0; pointer-events: none; }
 #majuscule-son { position: absolute; opacity: 0; transition: opacity .5s; pointer-events: none; }
 #majuscule-son.visible { opacity: 1; }
+#majuscule-son.clignote { animation: lettre-clignote .6s ease-in-out 3; }
+@keyframes lettre-clignote { 50% { opacity: .1; } }
 #picto-seul { position: absolute; opacity: 0; transition: opacity .9s ease-in-out; pointer-events: none; border-radius: 1.5%; z-index: 3; overflow: hidden; background: #fefbfd; }
 #picto-seul img { display: block; width: 100%; height: 100%; transition: transform 1s ease-in-out; }
 #picto-seul.visible { opacity: 1; }

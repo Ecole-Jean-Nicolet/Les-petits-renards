@@ -87,7 +87,7 @@
 
   // Vidéo du son de la lettre (format 16:9), en boucle.
   function sequenceSon(x) {
-    return { sans: videoSon(x), chiffre: !!x.sonCode, avec: null, nom: "Le son du " + x.l, lettre: x.sonDe ? null : x.l, ratio: 16 / 9, couleur: ENCRE_LETTRES, debutAvec: 0, finSans: 0, vitesse: 1 };
+    return { sans: videoSon(x), chiffre: !!x.sonCode, avec: null, nom: "Le son du " + x.l, lettre: x.l, ratio: 16 / 9, couleur: ENCRE_LETTRES, debutAvec: 0, finSans: 0, vitesse: 1 };
   }
 
   // Encre des lettres : gris moyen, distinct du noir du tracé ABC boum! (Julie).
@@ -232,7 +232,7 @@
   const pictoLettre = pictoSeul.querySelector("img");
   const ESPACE = 275; // entre la majuscule et la minuscule, en millièmes de la hauteur de la majuscule
   const voix = new Audio();
-  let ls = null, etape = "", pauseVoulue = false, tour = 0, gestesVideo = [];
+  let ls = null, etape = "", pauseVoulue = false, tour = 0, gestesVideo = [], redit = false;
   // ou : "haut" (à côté de la majuscule), "pose" (sur la lettre du picto) ou "grand" (remplit la carte du picto).
   function placerLettre(ou) {
     const w = ecran.offsetWidth, x0 = ecran.offsetLeft, y0 = ecran.offsetTop;
@@ -248,7 +248,7 @@
     const [px, py, ph] = ls.pose, [cx, cy, cl, ch] = ls.carte;
     // Agrandissement qui remplit environ les trois quarts de la carte, épaisseur du trait comprise
     // (« remplir » : une autre part, quand la lettre du picto est déjà aussi grande que ça, comme le h).
-    const zoom = ou === "grand" ? (ls.remplir || 0.76) * ch / (ph * (1 + ls.epais / 1000)) : 1;
+    const zoom = ou === "grand" ? (ls.remplir || 0.76) * ch / (ph * (1 + (ls.police && !ls.forme ? 24 : ls.epais) / 1000)) : 1;
     if (ou !== "haut") {
       const u = w / 1280, h = ph * u * zoom;
       const mx = ou === "grand" ? cx + cl / 2 : px, my = ou === "grand" ? cy + ch / 2 : py;
@@ -260,7 +260,7 @@
     pictoLettre.style.transformOrigin = (px - cx) / cl * 100 + "% " + (py - cy) / ch * 100 + "%";
     pictoLettre.style.transform = ou === "grand" ? "translate(" + ((cx - px) / cl + 0.5) * 100 + "%," + ((cy - py) / ch + 0.5) * 100 + "%) scale(" + zoom + ")" : "none";
     // Même épaisseur de trait que la majuscule en haut ; épaissi une fois sur le picto.
-    const e = ou === "haut" ? 24 : ls.epais;
+    const e = ou === "haut" || (ou === "grand" && ls.police && !ls.forme) ? 24 : ls.epais;
     lettre.querySelector(".encre-lettre").style.strokeWidth = e;
     lettre.querySelector(".bord").style.strokeWidth = e + 56;
   }
@@ -271,12 +271,14 @@
     const d = ls.forme.map(([police, picto]) => "M" + police.map((v, i) => (v + (picto[i] - v) * t).toFixed(1)).join(" ") + "Z").join("");
     lettre.querySelectorAll("path").forEach((p) => p.setAttribute("d", d));
   }
-  function changerForme(duree) {
+  // Dans l'autre sens (versPolice) : la lettre du picto redevient celle de la police.
+  function changerForme(duree, versPolice) {
     const l = ls, debut = performance.now();
     (function pas() {
       if (ls !== l || etape !== "glisse") return;
       const t = Math.min(1, (performance.now() - debut) / duree);
-      formerLettre((1 - Math.cos(Math.PI * t)) / 2);
+      const u = (1 - Math.cos(Math.PI * t)) / 2;
+      formerLettre(versPolice ? 1 - u : u);
       if (t < 1) requestAnimationFrame(pas);
     })();
   }
@@ -298,11 +300,16 @@
     etape = "debut";
     pauseVoulue = false;
     gestesVideo = [];
+    redit = false;
     boutonPause.textContent = "⏸ Pause";
     lettre.style.transition = "none";
     lettre.classList.remove("visible", "posee");
-    majuscule.classList.remove("visible");
+    majuscule.classList.remove("visible", "clignote");
     pictoSeul.classList.remove("visible");
+    pictoLettre.style.opacity = 1;
+    pictoSeul.style.background = ls.police === true ? "#fff" : ls.police || "";
+    // « coins » (LETTRES_SON) : carte penchée ; l'effacement du picto suit ses coins (pixels de la vidéo 1280×720).
+    pictoSeul.style.clipPath = pictoSeul.style.webkitClipPath = ls.coins ? "polygon(" + ls.coins.map(([x, y]) => (x - ls.carte[0]) / ls.carte[2] * 100 + "% " + (y - ls.carte[1]) / ls.carte[3] * 100 + "%").join(",") + ")" : "";
     pictoLettre.src = "lettres-img/seul-" + seq.lettre + ".png";
     ["left", "top", "width", "height"].forEach((c, i) => { pictoSeul.style[c] = ls.carte[i] / (i % 2 ? 7.2 : 12.8) + "%"; });
     majuscule.innerHTML = '<svg viewBox="0 0 ' + ls.largeurMaj + ' 1000"><path d="' + ls.traceMaj + '" fill="' + ls.couleur + '" stroke="' + ls.couleur + '" stroke-width="24" stroke-linejoin="round"></path>' +
@@ -345,13 +352,18 @@
     // Bord blanc seulement en chemin : la lettre a la couleur du fond de la vidéo, sans lui on ne la verrait plus.
     // Il disparaît en arrivant sur le picto (Julie).
     bord.style.opacity = 1;
+    // « police » (LETTRES_SON) : en grossissant, la lettre du picto prend la forme du Tracé québécois, puis elle revient
+    // à celle du picto en rapetissant (Julie). La lettre noire de dessous est cachée pendant ce temps.
+    // Sans « forme » (i, o, u), la lettre de couleur est déjà celle de la police : seul son trait s'amincit (placerLettre).
+    // « police » peut être la couleur du papier du picto, quand il n'est pas tout à fait blanc (b, i, o, u).
+    const enPolice = ls.police;
     const gestes = [
       [800, () => { bord.style.opacity = 0; }],
       [800, () => { lettre.classList.add("posee"); }],
       [600, () => { pictoSeul.classList.add("visible"); }],       // 2,2 s : le picto s'efface, sauf la lettre
-      [1000, () => { lettre.style.transition = "transform 1s ease-in-out, opacity .8s"; placerLettre("grand"); }], // 3,2 s : elle grossit
-      [2100, () => { placerLettre("pose"); }],                    // 5,3 s : elle rapetisse
-      [1400, () => { pictoSeul.classList.remove("visible"); }],   // 6,7 s : le picto revient
+      [1000, () => { lettre.style.transition = "transform 1s ease-in-out, opacity .8s"; placerLettre("grand"); if (enPolice) { pictoLettre.style.opacity = 0; changerForme(1000, true); } }], // 3,2 s : elle grossit
+      [2100, () => { placerLettre("pose"); if (enPolice) changerForme(1000); }], // 5,3 s : elle rapetisse
+      [1400, () => { pictoLettre.style.opacity = 1; pictoSeul.classList.remove("visible"); }],   // 6,7 s : le picto revient
       [1400, () => { lettre.classList.remove("visible"); }],      // 8,1 s : la lettre de couleur s'efface
       [1200, () => { etape = "bouche"; if (!ls.tenue) repartir(); }]
     ];
@@ -365,7 +377,7 @@
     arreterVideo();
     dire("voix-son/qui-fait-le-son.mp3", 1500, () => { etape = "suite"; repartir(); });
   }
-  function arreterLettre() { tour++; voix.pause(); ls = null; etape = ""; pauseVoulue = false; gestesVideo = []; lettre.classList.remove("visible", "posee"); lettre.innerHTML = ""; majuscule.classList.remove("visible"); majuscule.innerHTML = ""; pictoSeul.classList.remove("visible"); boite.classList.remove("avec-lettre"); }
+  function arreterLettre() { tour++; voix.pause(); ls = null; etape = ""; pauseVoulue = false; gestesVideo = []; lettre.classList.remove("visible", "posee"); lettre.innerHTML = ""; majuscule.classList.remove("visible", "clignote"); majuscule.innerHTML = ""; pictoSeul.classList.remove("visible"); boite.classList.remove("avec-lettre"); }
   window.addEventListener("resize", () => {
     if (!ls || lecteur.hidden) return;
     lettre.style.transition = "none";
@@ -430,6 +442,9 @@
       if (etape === "picto" && vSans.currentTime >= ls.picto) glisserLettre();
       else if (etape === "glisse" && gestesVideo.length && vSans.currentTime >= gestesVideo[0][0]) gestesVideo.shift()[1]();
       else if (etape === "bouche" && vSans.currentTime >= ls.bouche) demanderQui();
+      // « redite » (LETTRES_SON) : la vidéo redit « C'est la lettre D » juste avant « Qui fait le son ? », et les lettres
+      // du haut clignotent en même temps (Julie, 27 déc.).
+      if (ls.redite && !redit && vSans.currentTime >= ls.redite) { redit = true; majuscule.classList.add("clignote"); }
     }
     if (!lecteur.hidden && active === vSans && !vSans.paused && seq && seq.finSans && vSans.currentTime >= seq.finSans) {
       coupe = true;
