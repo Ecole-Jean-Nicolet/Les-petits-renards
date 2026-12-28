@@ -206,9 +206,11 @@
   function preparerAvec(pret) {
     vAvec.muted = true;
     vAvec.currentTime = seq.debutAvec;
+    const t = ++tour;
     let fini = false;
     const arreter = () => {
       if (fini) return; fini = true;
+      if (t !== tour) { vAvec.muted = false; return; } // on a bougé la bande de lecture (ou fermé) entre-temps
       vAvec.pause();
       vAvec.currentTime = seq.debutAvec;
       vAvec.muted = false;
@@ -223,7 +225,7 @@
   // 1) « C'est la lettre O » : la majuscule et la minuscule apparaissent dans l'espace noir au-dessus de la vidéo ;
   // 2) la vidéo part ; 3) quand le picto est prêt, elle s'arrête et une copie de la minuscule glisse dessus (les deux
   // lettres restent en haut) ; 4) le picto s'efface sauf la lettre, qui grossit puis rapetisse, et le picto revient ;
-  // 5) la lettre de couleur s'efface et la vidéo continue ; 6) une fois la bouche en place, « Qui fait le son ? »
+  // 5) la lettre de couleur reste sur le picto jusqu'à la fin (Julie, 27 déc.) et la vidéo continue ; 6) une fois la bouche en place, « Qui fait le son ? »
   // (si la voix existe), puis la suite.
   const boite = document.querySelector(".lecteur-boite");
   const lettre = document.getElementById("lettre-son");
@@ -232,7 +234,7 @@
   const pictoLettre = pictoSeul.querySelector("img");
   const ESPACE = 275; // entre la majuscule et la minuscule, en millièmes de la hauteur de la majuscule
   const voix = new Audio();
-  let ls = null, etape = "", pauseVoulue = false, tour = 0, gestesVideo = [], redit = false;
+  let ls = null, etape = "", pauseVoulue = false, tour = 0, tourForme = 0, gestesVideo = [], redit = false;
   // ou : "haut" (à côté de la majuscule), "pose" (sur la lettre du picto) ou "grand" (remplit la carte du picto).
   function placerLettre(ou) {
     const w = ecran.offsetWidth, x0 = ecran.offsetLeft, y0 = ecran.offsetTop;
@@ -273,9 +275,9 @@
   }
   // Dans l'autre sens (versPolice) : la lettre du picto redevient celle de la police.
   function changerForme(duree, versPolice) {
-    const l = ls, debut = performance.now();
+    const l = ls, debut = performance.now(), n = ++tourForme;
     (function pas() {
-      if (ls !== l || etape !== "glisse") return;
+      if (ls !== l || n !== tourForme || etape !== "glisse") return;
       const t = Math.min(1, (performance.now() - debut) / duree);
       const u = (1 - Math.cos(Math.PI * t)) / 2;
       formerLettre(versPolice ? 1 - u : u);
@@ -352,24 +354,55 @@
     // Bord blanc seulement en chemin : la lettre a la couleur du fond de la vidéo, sans lui on ne la verrait plus.
     // Il disparaît en arrivant sur le picto (Julie).
     bord.style.opacity = 1;
+    const gestes = gestesLettre();
+    if (!ls.tenue) { enchainer(gestes); return; }
+    gestesVideo = gestesDates(gestes);
+  }
+  // Les gestes de la lettre sur le picto. Si on change ces durées, changer aussi recalerLettre (bande de lecture).
+  function gestesLettre() {
+    const bord = lettre.querySelector(".bord");
     // « police » (LETTRES_SON) : en grossissant, la lettre du picto prend la forme du Tracé québécois, puis elle revient
     // à celle du picto en rapetissant (Julie). La lettre noire de dessous est cachée pendant ce temps.
     // Sans « forme » (i, o, u), la lettre de couleur est déjà celle de la police : seul son trait s'amincit (placerLettre).
     // « police » peut être la couleur du papier du picto, quand il n'est pas tout à fait blanc (b, i, o, u).
     const enPolice = ls.police;
-    const gestes = [
+    return [
       [800, () => { bord.style.opacity = 0; }],
       [800, () => { lettre.classList.add("posee"); }],
       [600, () => { pictoSeul.classList.add("visible"); }],       // 2,2 s : le picto s'efface, sauf la lettre
       [1000, () => { lettre.style.transition = "transform 1s ease-in-out, opacity .8s"; placerLettre("grand"); if (enPolice) { pictoLettre.style.opacity = 0; changerForme(1000, true); } }], // 3,2 s : elle grossit
       [2100, () => { placerLettre("pose"); if (enPolice) changerForme(1000); }], // 5,3 s : elle rapetisse
       [1400, () => { pictoLettre.style.opacity = 1; pictoSeul.classList.remove("visible"); }],   // 6,7 s : le picto revient
-      [1400, () => { lettre.classList.remove("visible"); }],      // 8,1 s : la lettre de couleur s'efface
-      [1200, () => { etape = "bouche"; if (!ls.tenue) repartir(); }]
+      [2600, () => { etape = "bouche"; if (!ls.tenue) repartir(); }]
     ];
-    if (!ls.tenue) { enchainer(gestes); return; }
+  }
+  // Les mêmes gestes, chacun à sa seconde dans la vidéo.
+  function gestesDates(gestes) {
     let t = ls.picto;
-    gestesVideo = gestes.map(([ms, geste]) => [t += ms / 1000, geste]);
+    return gestes.map(([ms, geste]) => [t += ms / 1000, geste]);
+  }
+  // Bande de lecture : met tout de suite la lettre et le picto dans l'état qu'ils ont à la seconde t de la vidéo.
+  function recalerLettre(t) {
+    tourForme++;
+    const chemins = lettre.querySelectorAll("path"), dt = t - ls.picto;
+    const glisse = !!ls.tenue && dt >= 0 && dt < 9.3, grand = glisse && dt >= 3.2 && dt < 5.3;
+    [lettre, pictoSeul, pictoLettre, ...chemins].forEach((e) => { e.style.transition = "none"; });
+    lettre.classList.remove("posee");
+    majuscule.classList.remove("clignote");
+    majuscule.classList.add("visible");
+    lettre.querySelector(".bord").style.opacity = 0;
+    lettre.classList.toggle("visible", dt >= 0);
+    pictoSeul.classList.toggle("visible", glisse && dt >= 2.2 && dt < 6.7);
+    pictoLettre.style.opacity = glisse && ls.police && dt >= 3.2 && dt < 6.7 ? 0 : 1;
+    placerLettre(dt < 0 ? "haut" : grand ? "grand" : "pose");
+    formerLettre(dt < 0 || (grand && ls.police) ? 0 : 1);
+    void lettre.offsetWidth;
+    lettre.style.transition = "transform 1s ease-in-out, opacity .8s";
+    chemins.forEach((p) => { p.style.transition = "stroke-width 1.6s ease-in-out, opacity .3s"; });
+    pictoSeul.style.transition = pictoLettre.style.transition = "";
+    etape = dt < 0 ? "picto" : glisse ? "glisse" : ls.bouche && t >= ls.bouche ? "suite" : "bouche";
+    gestesVideo = glisse ? gestesDates(gestesLettre()).filter(([s]) => s > t) : [];
+    redit = !!ls.redite && t >= ls.redite;
   }
   function demanderQui() {
     etape = "qui";
@@ -424,6 +457,7 @@
   }
   function fermer(changerLien) {
     if (lecteur.hidden) return;
+    glissement = null;
     clearTimeout(minuterie);
     tour++; voix.pause();
     vSans.pause(); vAvec.pause();
@@ -446,6 +480,7 @@
       // du haut clignotent en même temps (Julie, 27 déc.).
       if (ls.redite && !redit && vSans.currentTime >= ls.redite) { redit = true; majuscule.classList.add("clignote"); }
     }
+    if (!lecteur.hidden && !glissement) montrerBande();
     if (!lecteur.hidden && active === vSans && !vSans.paused && seq && seq.finSans && vSans.currentTime >= seq.finSans) {
       coupe = true;
       vSans.pause();
@@ -469,6 +504,96 @@
     montrer(vSans);
     jouer();
   });
+
+  // Bande de lecture, tout en bas de l'écran, jamais sur la vidéo (Julie) : on y glisse le doigt pour avancer ou reculer.
+  // Quand il y a deux vidéos (sans trait, puis avec trait), elle couvre les deux à la suite.
+  const bande = document.createElement("div");
+  bande.id = "bande";
+  bande.tabIndex = 0;
+  bande.setAttribute("role", "slider");
+  bande.setAttribute("aria-label", "Avancer ou reculer la vidéo");
+  bande.setAttribute("aria-valuemin", 0);
+  bande.innerHTML = '<div class="rail"><div class="fait"></div><div class="curseur"></div></div>';
+  lecteur.appendChild(bande);
+  const rail = bande.querySelector(".rail");
+  let glissement = null, finGlissement = 0;
+  function dureeSans() { return seq.finSans || vSans.duration || 0; }
+  function dureeAvec() { return seq.avec ? Math.max(0, (vAvec.duration || 0) - seq.debutAvec) : 0; }
+  function montrerBande() {
+    const total = dureeSans() + dureeAvec();
+    const t = glissement ? glissement.t : active === vSans ? vSans.currentTime : dureeSans() + vAvec.currentTime - seq.debutAvec;
+    rail.style.setProperty("--part", total ? Math.min(1, Math.max(0, t / total)) : 0);
+    bande.setAttribute("aria-valuemax", Math.round(total));
+    bande.setAttribute("aria-valuenow", Math.round(t));
+  }
+  // Montre l'image de la seconde demandée. Une seule recherche à la fois : l'iPad ne suit pas s'il en reçoit trop.
+  function chercher() {
+    if (!glissement || active.seeking) return;
+    const t = glissement.t, dS = dureeSans();
+    const v = seq.avec && t >= dS ? vAvec : vSans;
+    const s = v === vSans ? Math.min(t, dS - 0.1) : Math.min(seq.debutAvec + t - dS, vAvec.duration - 0.1);
+    if (v !== active) montrer(v);
+    if (Math.abs(v.currentTime - s) > 0.01) v.currentTime = Math.max(0, s);
+  }
+  [vSans, vAvec].forEach((v) => v.addEventListener("seeked", chercher));
+  function debuterGlissement() {
+    // Est-ce que ça jouait ? Pendant la voix, la lettre qui glisse ou « Place ton crayon », la vidéo est arrêtée sans être en pause.
+    const joue = !grosJouer.hidden || crayon.classList.contains("visible") || !active.paused || (coupe && !pauseVoulue);
+    clearTimeout(minuterie);
+    tour++;
+    voix.onended = voix.onerror = null;
+    voix.pause();
+    coupe = true;
+    pauseVoulue = false;
+    vSans.pause(); vAvec.pause();
+    vAvec.muted = false;
+    cacherCrayon();
+    glissement = { joue, t: 0 };
+  }
+  function glisserA(t) {
+    const total = dureeSans() + dureeAvec();
+    if (!total) return;
+    glissement.t = Math.min(total, Math.max(0, t));
+    if (ls) recalerLettre(glissement.t);
+    chercher();
+    montrerBande();
+  }
+  function finirGlissement() {
+    if (!glissement) return;
+    const { joue, t } = glissement;
+    // Dernière position demandée, même si une recherche était encore en cours.
+    const dS = dureeSans(), v = seq.avec && t >= dS ? vAvec : vSans;
+    montrer(v);
+    if (dS) v.currentTime = Math.max(0, v === vSans ? Math.min(t, dS - 0.1) : Math.min(seq.debutAvec + t - dS, vAvec.duration - 0.1));
+    glissement = null;
+    finGlissement = performance.now();
+    // Ramenée au tout début : la lettre se présente de nouveau (« C'est la lettre… »).
+    if (joue && ls && t < 0.1) { vSans.currentTime = 0; commencerLettre(); return; }
+    if (joue) { jouer(); return; }
+    coupe = false;
+    boutonPause.textContent = "▶ Jouer";
+  }
+  const instant = (e) => { const b = rail.getBoundingClientRect(); return (e.clientX - b.left) / b.width * (dureeSans() + dureeAvec()); };
+  bande.addEventListener("pointerdown", (e) => {
+    if (glissement || !dureeSans()) return;
+    e.preventDefault();
+    try { bande.setPointerCapture(e.pointerId); } catch (_) {}
+    debuterGlissement();
+    glissement.doigt = e.pointerId;
+    glisserA(instant(e));
+  });
+  bande.addEventListener("pointermove", (e) => { if (glissement && e.pointerId === glissement.doigt) glisserA(instant(e)); });
+  ["pointerup", "pointercancel"].forEach((n) => bande.addEventListener(n, (e) => { if (glissement && e.pointerId === glissement.doigt) finirGlissement(); }));
+  bande.addEventListener("keydown", (e) => {
+    const pas = { ArrowLeft: -2, ArrowRight: 2 }[e.key];
+    if (!pas || glissement || !dureeSans()) return;
+    e.preventDefault();
+    const t = active === vSans ? vSans.currentTime : dureeSans() + vAvec.currentTime - seq.debutAvec;
+    debuterGlissement();
+    glisserA(t + pas);
+    finirGlissement();
+  });
+
   // L'encre : quand l'enfant trace directement sur l'écran avec son doigt, son trait apparaît de la couleur de l'affiche.
   // Il s'efface quand la séquence recommence, ou avec le bouton « Effacer ».
   const encre = document.getElementById("encre");
@@ -518,7 +643,7 @@
   });
   grosJouer.addEventListener("click", (e) => { e.stopPropagation(); if (seq && seq.avec) deverrouiller(); jouer(); });
   document.getElementById("lecteur-fermer").addEventListener("click", () => fermer(true));
-  lecteur.addEventListener("click", (e) => { if (e.target === lecteur) fermer(true); });
+  lecteur.addEventListener("click", (e) => { if (e.target === lecteur && performance.now() - finGlissement > 500) fermer(true); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(true); });
 
   function message(txt) {
