@@ -9,10 +9,10 @@
     nom: 'x minuscule',
     video: true, epaisseur: 49,
     origine: [203.991, 375.392], echelle: 0.073324,
-    cadre: [204.8, 373.17, 76.0, 124.0],
+    cadre: [203.13, 375.92, 76.00, 124.00],
     symboles: {
-      fillette: { src: 'demo-ecrit-img/x-min-fillette.png', x: 223.67, y: 398.32, w: 20.14, h: 32.93, poignee: [0.22, 0.82] },
-      fillette2: { src: 'demo-ecrit-img/x-min-fillette2.png', x: 242.29, y: 398.01, w: 19.63, h: 33.14, poignee: [0.67, 0.82] }
+      fillette: { src: 'demo-ecrit-img/x-min-fillette.png', x: 226.41, y: 403.74, w: 21.00, h: 34.00, poignee: [0.427, 0.971] },
+      fillette2: { src: 'demo-ecrit-img/x-min-fillette2.png', x: 236.51, y: 403.56, w: 20.86, h: 34.00, poignee: [0.553, 0.973] }
     },
     traits: [
       { nom: "la glissade", couleur: '#015502', symboles: ['fillette'], cavalier: 'fillette', duree: 1.7,

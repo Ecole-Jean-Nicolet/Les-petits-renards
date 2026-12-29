@@ -10,11 +10,11 @@
     nom: 'R majuscule',
     video: true, epaisseur: 49,
     origine: [344.625, 267.344], echelle: 0.086121,
-    cadre: [346.66, 269.04, 76.0, 124.0],
+    cadre: [346.13, 268.93, 76.00, 124.00],
     symboles: {
       nuage: { src: 'demo-ecrit-img/R-maj-nuage.png', x: 357.1, y: 281.05, w: 30.24, h: 18.1, goutte: [0.496, 0.878, 0.231] },
       casque: { src: 'demo-ecrit-img/R-maj-casque.png', x: 373.05, y: 302.27, w: 29.37, h: 34.9, dessous: true },
-      fillette: { src: 'demo-ecrit-img/R-maj-fillette.png', x: 388.82, y: 326.26, w: 21.88, h: 37.35, poignee: [-0.06, 0.82] }
+      fillette: { src: 'demo-ecrit-img/R-maj-fillette.png', x: 375.98, y: 317.78, w: 26.36, h: 45.36, poignee: [0.661, 0.984] }
     },
     traits: [
       { nom: "la goutte de pluie", couleur: '#0001f2', symboles: ['nuage'], cavalier: 'goutte', duree: 1.8,

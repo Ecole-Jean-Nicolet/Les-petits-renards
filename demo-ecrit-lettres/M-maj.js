@@ -11,10 +11,10 @@
     nom: 'M majuscule',
     video: true, epaisseur: 49,
     origine: [589.881, 142.156], echelle: 0.073873,
-    cadre: [590.49, 133.65, 76.0, 124.0],
+    cadre: [590.49, 133.56, 76.00, 124.00],
     symboles: {
       nuage: { src: 'demo-ecrit-img/M-maj-nuage.png', x: 593.15, y: 152.38, w: 29.34, h: 16.27, goutte: [0.498, 0.882, 0.236] },
-      fillette: { src: 'demo-ecrit-img/M-maj-fillette.png', x: 611.89, y: 153.54, w: 23.97, h: 38.76, poignee: [0.04, 0.66] },
+      fillette: { src: 'demo-ecrit-img/M-maj-fillette.png', x: 609.82, y: 152.79, w: 24.57, h: 40.00, poignee: [0.459, 0.973] },
       echelle: { src: 'demo-ecrit-img/M-maj-echelle.png', x: 623.98, y: 162.42, w: 24.61, h: 38.3, dessous: true },
       nuage2: { src: 'demo-ecrit-img/M-maj-nuage2.png', x: 634.49, y: 151.49, w: 29.34, h: 16.27, goutte: [0.499, 0.882, 0.236] }
     },

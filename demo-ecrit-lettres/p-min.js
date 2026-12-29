@@ -10,10 +10,10 @@
     nom: 'p minuscule',
     video: true, epaisseur: 49,
     origine: [129.322, 236.011], echelle: 0.078852,
-    cadre: [127.95, 252.85, 76.0, 124.0],
+    cadre: [125.69, 265.68, 80.47, 131.30],
     symboles: {
       nuage: { src: 'demo-ecrit-img/p-min-nuage.png', x: 140.44, y: 267.68, w: 30.03, h: 16.87, goutte: [0.499, 0.883, 0.235] },
-      fusee: { src: 'demo-ecrit-img/p-min-fusee.png', x: 155.27, y: 324.16, w: 9.81, h: 32.86 },
+      fusee: { src: 'demo-ecrit-img/p-min-fusee.png', x: 150.20, y: 362.12, w: 9.81, h: 32.86 },
       casque: { src: 'demo-ecrit-img/p-min-casque.png', x: 155.07, y: 289.34, w: 35.5, h: 45.07, dessous: true }
     },
     traits: [

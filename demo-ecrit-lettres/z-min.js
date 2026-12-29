@@ -10,10 +10,10 @@
     nom: 'z minuscule',
     video: true, epaisseur: 49,
     origine: [440.515, 367.986], echelle: 0.072802,
-    cadre: [426.75, 370.74, 76.0, 124.0],
+    cadre: [426.65, 371.59, 76.00, 124.00],
     symboles: {
       voiture: { src: 'demo-ecrit-img/z-min-voiture.png', x: 430.88, y: 408.66, w: 30.17, h: 9.68, poignee: [1.0, 0.85] },
-      fillette: { src: 'demo-ecrit-img/z-min-fillette.png', x: 469.39, y: 401.17, w: 21.71, h: 35.58, poignee: [0.86, 0.66] },
+      fillette: { src: 'demo-ecrit-img/z-min-fillette.png', x: 469.25, y: 402.86, w: 20.79, h: 33.79, poignee: [0.555, 0.972] },
       voiture2: { src: 'demo-ecrit-img/z-min-voiture2.png', x: 431.61, y: 454.64, w: 30.18, h: 9.68, poignee: [1.05, 0.77] }
     },
     traits: [

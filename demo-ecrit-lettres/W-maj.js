@@ -11,11 +11,11 @@
     nom: 'W majuscule',
     video: true, epaisseur: 49,
     origine: [135.839, 399.234], echelle: 0.081085,
-    cadre: [145.46, 396.83, 76.0, 124.0],
+    cadre: [145.44, 402.69, 76.00, 124.00],
     symboles: {
-      fillette: { src: 'demo-ecrit-img/W-maj-fillette.png', x: 153.36, y: 409.1, w: 28.7, h: 42.17, poignee: [-0.02, 0.54] },
+      fillette: { src: 'demo-ecrit-img/W-maj-fillette.png', x: 154.78, y: 420.82, w: 29.00, h: 42.29, poignee: [0.147, 0.940] },
       echelle: { src: 'demo-ecrit-img/W-maj-echelle.png', x: 169.53, y: 432.26, w: 20.79, h: 75.19 },
-      fillette2: { src: 'demo-ecrit-img/W-maj-fillette2.png', x: 182.63, y: 412.04, w: 28.58, h: 42.3, poignee: [-0.11, 0.59] },
+      fillette2: { src: 'demo-ecrit-img/W-maj-fillette2.png', x: 180.47, y: 420.83, w: 29.00, h: 42.29, poignee: [0.146, 0.939] },
       echelle2: { src: 'demo-ecrit-img/W-maj-echelle2.png', x: 195.29, y: 433.24, w: 20.79, h: 75.32 }
     },
     traits: [

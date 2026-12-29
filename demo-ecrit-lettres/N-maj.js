@@ -10,10 +10,10 @@
     nom: 'N majuscule',
     video: true, epaisseur: 49,
     origine: [700.792, 136.386], echelle: 0.071616,
-    cadre: [695.6, 139.8, 76.0, 124.0],
+    cadre: [695.60, 139.80, 76.00, 124.00],
     symboles: {
       nuage: { src: 'demo-ecrit-img/N-maj-nuage.png', x: 703.06, y: 144.7, w: 29.21, h: 16.27, goutte: [0.496, 0.878, 0.244] },
-      fillette: { src: 'demo-ecrit-img/N-maj-fillette.png', x: 723.88, y: 145.41, w: 23.86, h: 38.58, poignee: [-0.07, 0.7] },
+      fillette: { src: 'demo-ecrit-img/N-maj-fillette.png', x: 721.55, y: 150.00, w: 23.93, h: 38.86, poignee: [0.449, 0.973] },
       fusee: { src: 'demo-ecrit-img/N-maj-fusee.png', x: 756.01, y: 231.69, w: 8.13, h: 27.22 }
     },
     traits: [

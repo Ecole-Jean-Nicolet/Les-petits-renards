@@ -10,10 +10,10 @@
     nom: 'Z majuscule',
     video: true, epaisseur: 49,
     origine: [464.281, 397.859], echelle: 0.078715,
-    cadre: [433.93, 373.85, 100.75, 164.39],
+    cadre: [433.93, 375.89, 100.56, 164.07],
     symboles: {
       voiture: { src: 'demo-ecrit-img/Z-maj-voiture.png', x: 435.93, y: 421.09, w: 46.43, h: 14.76, poignee: [0.96, 0.56] },
-      fillette: { src: 'demo-ecrit-img/Z-maj-fillette.png', x: 502.19, y: 409.26, w: 28.17, h: 52.72, poignee: [0.74, 0.53] },
+      fillette: { src: 'demo-ecrit-img/Z-maj-fillette.png', x: 497.24, y: 413.01, w: 26.43, h: 42.86, poignee: [0.570, 0.969] },
       voiture2: { src: 'demo-ecrit-img/Z-maj-voiture2.png', x: 437.75, y: 488.07, w: 46.57, h: 14.76, poignee: [0.99, 0.78] }
     },
     traits: [

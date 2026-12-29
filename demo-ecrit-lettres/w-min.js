@@ -11,11 +11,11 @@
     nom: 'w minuscule',
     video: true, epaisseur: 49,
     origine: [115.367, 370.864], echelle: 0.075871,
-    cadre: [121.34, 374.62, 76.0, 124.0],
+    cadre: [121.32, 379.24, 76.00, 124.00],
     symboles: {
-      fillette: { src: 'demo-ecrit-img/w-min-fillette.png', x: 129.67, y: 401.9, w: 22.38, h: 34.45, poignee: [-0.1, 0.62] },
-      echelle: { src: 'demo-ecrit-img/w-min-echelle.png', x: 146.53, y: 439.95, w: 14.59, h: 29.58, dessous: true },
-      fillette2: { src: 'demo-ecrit-img/w-min-fillette2.png', x: 159.16, y: 405.66, w: 23.26, h: 34.2, poignee: [-0.05, 0.68] },
+      fillette: { src: 'demo-ecrit-img/w-min-fillette.png', x: 129.76, y: 410.75, w: 22.50, h: 34.71, poignee: [0.267, 0.961] },
+      echelle: { src: 'demo-ecrit-img/w-min-echelle.png', x: 148.40, y: 423.66, w: 16.36, h: 48.07, dessous: true },
+      fillette2: { src: 'demo-ecrit-img/w-min-fillette2.png', x: 158.33, y: 413.11, w: 23.07, h: 34.21, poignee: [0.188, 0.948] },
       echelle2: { src: 'demo-ecrit-img/w-min-echelle2.png', x: 172.18, y: 420.8, w: 20.81, h: 50.53, dessous: true }
     },
     traits: [

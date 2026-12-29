@@ -10,9 +10,9 @@
     nom: 'Y majuscule',
     video: true, epaisseur: 49,
     origine: [335.556, 406.908], echelle: 0.074431,
-    cadre: [336.63, 397.21, 76.0, 124.0],
+    cadre: [336.60, 398.74, 76.00, 124.00],
     symboles: {
-      fillette: { src: 'demo-ecrit-img/Y-maj-fillette.png', x: 353.34, y: 413.12, w: 22.88, h: 38.17, poignee: [0.07, 0.71] },
+      fillette: { src: 'demo-ecrit-img/Y-maj-fillette.png', x: 354.20, y: 416.37, w: 24.14, h: 40.14, poignee: [0.529, 0.976] },
       echelle: { src: 'demo-ecrit-img/Y-maj-echelle.png', x: 370.63, y: 426.71, w: 27.16, h: 37.36, dessous: true },
       nuage: { src: 'demo-ecrit-img/Y-maj-nuage.png', x: 361.95, y: 452.67, w: 28.18, h: 15.6, goutte: [0.495, 0.879, 0.242] }
     },

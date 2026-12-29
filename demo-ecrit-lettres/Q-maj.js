@@ -9,11 +9,11 @@
     nom: 'Q majuscule',
     video: true, epaisseur: 49,
     origine: [237.839, 257.601], echelle: 0.088873,
-    cadre: [247.52, 271.37, 76.0, 124.0],
+    cadre: [249.87, 271.41, 76.00, 124.00],
     symboles: {
       virevent: { src: 'demo-ecrit-img/Q-maj-virevent.png', x: 267.26, y: 308.64, w: 39.84, h: 43.23, pivot: [0.5, 0.5], dessous: true },
       point: { src: 'demo-ecrit-img/Q-maj-point.png', x: 301.29, y: 299.24, w: 13.25, h: 13.38 },
-      fillette: { src: 'demo-ecrit-img/Q-maj-fillette.png', x: 291.67, y: 324.49, w: 22.74, h: 37.65, poignee: [0.01, 0.75] }
+      fillette: { src: 'demo-ecrit-img/Q-maj-fillette.png', x: 290.35, y: 323.40, w: 28.93, h: 48.07, poignee: [0.517, 0.976] }
     },
     traits: [
       { nom: "le vire-vent", couleur: '#ee7139', symboles: ['virevent', 'point'], cavalier: 'virevent', duree: 3.6,

@@ -9,10 +9,10 @@
     nom: 'X majuscule',
     video: true, epaisseur: 49,
     origine: [252.201, 404.620], echelle: 0.073447,
-    cadre: [254.28, 393.4, 76.0, 124.0],
+    cadre: [253.02, 393.04, 76.00, 124.00],
     symboles: {
-      fillette: { src: 'demo-ecrit-img/X-maj-fillette.png', x: 272.34, y: 409.13, w: 22.03, h: 35.61, poignee: [0.02, 0.69] },
-      fillette2: { src: 'demo-ecrit-img/X-maj-fillette2.png', x: 291.44, y: 409.08, w: 22.19, h: 35.66, poignee: [0.75, 0.68] }
+      fillette: { src: 'demo-ecrit-img/X-maj-fillette.png', x: 270.60, y: 408.39, w: 24.93, h: 39.86, poignee: [0.385, 0.967] },
+      fillette2: { src: 'demo-ecrit-img/X-maj-fillette2.png', x: 284.98, y: 408.61, w: 25.07, h: 39.86, poignee: [0.644, 0.965] }
     },
     traits: [
       { nom: "la glissade", couleur: '#015502', symboles: ['fillette'], cavalier: 'fillette', duree: 2.2,

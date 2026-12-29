@@ -76,6 +76,12 @@
     bulle.className = "jv-bulle" + (oups ? " oups" : "");
     bulle.style.left = Math.min(innerWidth - 120, Math.max(120, b.left + b.width / 2)) + "px";
     bulle.style.top = Math.max(60, b.top - 6) + "px";
+    // Les bravos, et tous les messages pendant qu'on encercle, vont dans le haut de la page (à la place du titre) :
+    // près de la lettre, ils cachaient l'espace où l'enfant trace (Julie, 28 déc.).
+    if (!oups || plateau.classList.contains("encercler")) {
+      const t = document.querySelector(".jv-haut").getBoundingClientRect();
+      bulle.style.left = t.left + t.width / 2 + "px"; bulle.style.top = Math.max(t.bottom, 62) + "px";
+    }
     bulle.hidden = false;
     void bulle.offsetWidth; bulle.style.animation = "none"; void bulle.offsetWidth; bulle.style.animation = "";
     clearTimeout(minuterieBulle);

@@ -9,9 +9,9 @@
     nom: 'V majuscule',
     video: true, epaisseur: 49,
     origine: [20.731, 398.535], echelle: 0.081418,
-    cadre: [29.18, 394.34, 76.0, 124.0],
+    cadre: [29.16, 400.53, 76.00, 124.00],
     symboles: {
-      fillette: { src: 'demo-ecrit-img/V-maj-fillette.png', x: 45.59, y: 406.46, w: 28.33, h: 43.77, poignee: [-0.1, 0.57] },
+      fillette: { src: 'demo-ecrit-img/V-maj-fillette.png', x: 45.21, y: 418.83, w: 28.93, h: 43.14, poignee: [0.196, 0.946] },
       echelle: { src: 'demo-ecrit-img/V-maj-echelle.png', x: 72.93, y: 431.04, w: 20.67, h: 75.19 }
     },
     traits: [

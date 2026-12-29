@@ -131,7 +131,7 @@
       rang("entend", "J\u2019entends",
         tuile(x.personnage ? '<img src="lettres-img/' + x.personnage + '" alt="Personnage">' + (x.son ? '<span class="mini-jouer">▶</span>' : "") : vide("Personnage à venir"),
           x.son ? 'data-trace="son"' : 'data-bientot="son"'),
-        tuile(x.bouche ? '<img src="lettres-img/' + x.bouche + '" alt="Bouche">' : vide(x.l === "h" ? "Pas de bouche :<br>le h est muet" : "Bouche à venir"), 'data-bientot="' + (x.l === "h" ? "muet" : "bouche") + '"'),
+        tuile(x.bouche ? '<img src="lettres-img/' + x.bouche + '" alt="Bouche">' + (x.boucheSon ? '<span class="mini-jouer">▶</span>' : "") : vide(x.l === "h" ? "Pas de bouche :<br>le h est muet" : "Bouche à venir"), x.boucheSon ? 'data-bouche="bouches-son/' + x.boucheSon + '.mp4" aria-label="Entendre le son et voir la bouche bouger"' : 'data-bientot="' + (x.l === "h" ? "muet" : "bouche") + '"'),
         x.chanson ? tuile('<img src="lettres-img/chanson-' + x.l + '.jpg" alt="Chanson"><span class="mini-jouer">♪</span>', 'data-trace="chanson"') : tuile(vide("♪<br>Chanson à venir"), 'data-bientot="chanson"'),
         x.appli ? '<a class="tuile" href="' + x.appli + '" target="_blank" rel="noopener"><img src="lettres-img/jeu-' + x.l + '.jpg" alt="Jeu des mots"><span class="mini-jouer">▶</span></a>' : tuile(vide("Jeu des mots<br>à venir"), 'data-bientot="appli"'),
         x.appli && x.mots ? '<div class="mots">' + Array.from({ length: x.mots }, (_, i) =>
@@ -661,6 +661,17 @@
   app.addEventListener("click", (e) => {
     const mot = e.target.closest("[data-mot]");
     if (mot) { voixMot.src = mot.dataset.mot; voixMot.currentTime = 0; voixMot.play().catch(() => {}); return; }
+    // Forme de bouche (Julie, 28 déc.) : elle bouge et on entend le son, comme dans la vidéo, sur place ; puis l'image revient.
+    const bo = e.target.closest("[data-bouche]");
+    if (bo) {
+      app.querySelectorAll(".bouche-bouge").forEach((v) => v.remove());
+      const v = document.createElement("video");
+      v.className = "bouche-bouge"; v.playsInline = true; v.src = bo.dataset.bouche;
+      v.onended = v.onerror = () => v.remove();
+      bo.appendChild(v);
+      v.play().catch(() => v.remove());
+      return;
+    }
     const tr = e.target.closest("[data-trace]");
     if (tr) {
       history.replaceState(null, "", "#" + pageCourante + "-" + tr.dataset.trace);

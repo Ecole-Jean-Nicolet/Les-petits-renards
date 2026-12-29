@@ -9,9 +9,9 @@
     nom: 'v minuscule',
     video: true, epaisseur: 49,
     origine: [40.908, 363.836], echelle: 0.067318,
-    cadre: [41.2, 359.53, 76.0, 124.0],
+    cadre: [41.18, 364.26, 76.00, 124.00],
     symboles: {
-      fillette: { src: 'demo-ecrit-img/v-min-fillette.png', x: 63.43, y: 389.07, w: 22.18, h: 34.33, poignee: [-0.08, 0.58] },
+      fillette: { src: 'demo-ecrit-img/v-min-fillette.png', x: 63.44, y: 398.54, w: 20.14, h: 30.71, poignee: [0.241, 0.956] },
       echelle: { src: 'demo-ecrit-img/v-min-echelle.png', x: 78.5, y: 408.6, w: 19.94, h: 45.39, dessous: true }
     },
     traits: [

@@ -10,11 +10,11 @@
     nom: 'K majuscule',
     video: true, epaisseur: 49,
     origine: [344.059, 139.209], echelle: 0.073757,
-    cadre: [338.67, 128.42, 76.0, 124.0],
+    cadre: [338.39, 130.21, 76.00, 124.00],
     symboles: {
       nuage: { src: 'demo-ecrit-img/K-maj-nuage.png', x: 352.48, y: 148.15, w: 28.64, h: 16.98, goutte: [0.494, 0.881, 0.239] },
-      fillette: { src: 'demo-ecrit-img/K-maj-fillette.png', x: 373.21, y: 144.12, w: 23.38, h: 38.79, poignee: [0.83, 0.63] },
-      fillette2: { src: 'demo-ecrit-img/K-maj-fillette2.png', x: 375.22, y: 181.23, w: 21.76, h: 37.35, poignee: [0.05, 0.84] }
+      fillette: { src: 'demo-ecrit-img/K-maj-fillette.png', x: 367.19, y: 148.04, w: 23.43, h: 39.43, poignee: [0.424, 0.981] },
+      fillette2: { src: 'demo-ecrit-img/K-maj-fillette2.png', x: 369.32, y: 182.28, w: 22.50, h: 38.79, poignee: [0.665, 0.985] }
     },
     traits: [
       { nom: "la goutte de pluie", couleur: '#0001f2', symboles: ['nuage'], cavalier: 'goutte', duree: 1.8,
