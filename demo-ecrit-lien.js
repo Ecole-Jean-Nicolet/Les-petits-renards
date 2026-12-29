@@ -1,4 +1,4 @@
-// Lien de la page de lettre (bande « Voir comment on trace, un trait à la fois ») vers la démonstration « J'écris ».
+// Liens de la page de lettre (boutons « Un trait à la fois » sous le tracé minuscule et le tracé majuscule) vers la démonstration « J'écris ».
 window.OUTILS = Object.assign(window.OUTILS || {}, {
-  demo: function (x) { return "demo-ecrit.html#" + x.l; }
+  demo: function (x, maj) { return "demo-ecrit.html#" + (maj ? x.l.toUpperCase() : x.l); }
 });

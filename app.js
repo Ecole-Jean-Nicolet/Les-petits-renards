@@ -123,13 +123,15 @@
     const outil = (nom, contenu, cls) => (window.OUTILS && OUTILS[nom]) ?
       '<a class="' + cls + '" href="' + OUTILS[nom](x) + '">' + contenu + "</a>" :
       '<button class="' + cls + '" data-bientot="' + nom + '">' + contenu + "</button>";
+    const demo = (maj) => '<a class="bouton-demo" href="' + OUTILS.demo(x, maj) + '" aria-label="' + (maj ? M + " majuscule" : x.l + " minuscule") +
+      ', un trait à la fois">✏️ <b>' + (maj ? M : x.l) + "</b></a>";
     return haut({ route: "lettres", nom: "Toutes les lettres" }) +
       '<div class="carte-lettre">' +
       '<div class="entete-cahier"><span class="cadre-lettre">' + x.l + (x.sansMajuscule ? "" : " " + M) + "</span></div>" +
       rang("entend", "J\u2019entends",
         tuile(x.personnage ? '<img src="lettres-img/' + x.personnage + '" alt="Personnage">' + (x.son ? '<span class="mini-jouer">▶</span>' : "") : vide("Personnage à venir"),
           x.son ? 'data-trace="son"' : 'data-bientot="son"'),
-        tuile(x.bouche ? '<img src="lettres-img/' + x.bouche + '" alt="Bouche">' : vide("Bouche à venir"), 'data-bientot="bouche"'),
+        tuile(x.bouche ? '<img src="lettres-img/' + x.bouche + '" alt="Bouche">' : vide(x.l === "h" ? "Pas de bouche :<br>le h est muet" : "Bouche à venir"), 'data-bientot="' + (x.l === "h" ? "muet" : "bouche") + '"'),
         x.chanson ? tuile('<img src="lettres-img/chanson-' + x.l + '.jpg" alt="Chanson"><span class="mini-jouer">♪</span>', 'data-trace="chanson"') : tuile(vide("♪<br>Chanson à venir"), 'data-bientot="chanson"'),
         x.appli ? '<a class="tuile" href="' + x.appli + '" target="_blank" rel="noopener"><img src="lettres-img/jeu-' + x.l + '.jpg" alt="Jeu des mots"><span class="mini-jouer">▶</span></a>' : tuile(vide("Jeu des mots<br>à venir"), 'data-bientot="appli"'),
         x.appli && x.mots ? '<div class="mots">' + Array.from({ length: x.mots }, (_, i) =>
@@ -137,7 +139,9 @@
           '<a href="' + x.appli + '" target="_blank" rel="noopener"><img src="lettres-img/mot-' + x.l + "-" + (i + 1) + '.jpg" alt=""></a>').join("") + "</div>" : "") +
       rang("voit", "Je vois", outil("vois", lettre(x.l) + (x.sansMajuscule ? "" : lettre(M)) + '<span class="mini-jouer">▶</span>', "tuile vois-groupe"), "") +
       rang("ecrit", "J\u2019écris", trace(false), trace(true),
-        null, null, outil("demo", "✏️ Voir comment on trace, un trait à la fois", "bande-demo")) +
+        // Démonstration « un trait à la fois » : un bouton sous chaque tracé (minuscule, majuscule).
+        '<span class="nom-demo">Un trait<br>à la fois</span>',
+        demo(false), x.sansMajuscule ? "" : demo(true)) +
       "</div>" +
       // Liens directs à copier (pour un document ou un SMART Notebook).
       '<div class="liens-lettre">' +
@@ -664,7 +668,7 @@
       return;
     }
     const bt = e.target.closest("[data-bientot]");
-    if (bt) { message({ son: "La vidéo du son et la chanson arrivent bientôt.", personnage: "La vidéo du personnage arrive bientôt.", bouche: "La forme de la bouche arrive bientôt.", chanson: "La chanson de cette lettre arrive bientôt.", vois: "Le jeu « Je le vois » arrive bientôt.", demo: "La démonstration du tracé arrive bientôt.", appli: "Le jeu des mots de vocabulaire arrive bientôt." }[bt.dataset.bientot]); return; }
+    if (bt) { message({ son: "La vidéo du son et la chanson arrivent bientôt.", personnage: "La vidéo du personnage arrive bientôt.", bouche: "La forme de la bouche arrive bientôt.", muet: "Le h est muet : pas de bouche.", chanson: "La chanson de cette lettre arrive bientôt.", vois: "Le jeu « Je le vois » arrive bientôt.", demo: "La démonstration du tracé arrive bientôt.", appli: "Le jeu des mots de vocabulaire arrive bientôt." }[bt.dataset.bientot]); return; }
     const vig = e.target.closest("[data-video]");
     if (vig) {
       history.replaceState(null, "", "#" + pageCourante + "-" + vig.dataset.video);

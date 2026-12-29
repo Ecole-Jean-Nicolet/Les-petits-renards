@@ -38,6 +38,7 @@ h1 { font-weight: normal; font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 4px 0 1
 @keyframes apparait { from { opacity: 0; transform: scale(.3); } }
 .boutons { display: flex; justify-content: center; margin-top: 18px; }
 #jouer { font: inherit; font-size: 1.6rem; padding: 12px 34px; border-radius: 999px; border: 0; background: #e8590c; color: #fff; cursor: pointer; }
+#autre { float: right; }
 [hidden] { display: none !important; }
 .retour { color: #ddd; text-decoration: none; font-size: 1.3rem; display: inline-block; padding: 6px 0; }
 .bientot { font-size: 1.6rem; text-align: center; padding: 40px 10px; margin: 0; }
@@ -58,11 +59,12 @@ body { touch-action: manipulation; }
 <body>
 <main>
   <a id="retour" class="retour" href="index.html#lettres">← Retour à la lettre</a>
+  <a id="autre" class="retour" href="#" hidden></a>
   <h1 id="titre">J'écris</h1>
   <div id="demo"></div>
   <div class="boutons"><button id="jouer">▶ Regarder</button><button id="essayer">✍ À moi !</button><span id="etat" hidden></span><span id="consigne" hidden>✏️ Ne lève pas ton crayon !</span><button id="revoir" hidden>↺ Revoir</button><button id="effacer" hidden>Effacer</button><button id="refaire" hidden>↺ Recommencer<br>ce trait</button><button id="recommencer" hidden>⏮ Recommencer<br>au début</button></div>
 </main>
-<script src="demo-ecrit.js?v=932bba8d"></script>
+<script src="demo-ecrit.js?v=ec82a32b"></script>
 <script src="signaler-lien.js?v=0e440cd6"></script>
 </body>
 </html>

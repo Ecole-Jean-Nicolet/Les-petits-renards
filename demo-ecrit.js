@@ -29,7 +29,7 @@
       symboles: {
         chapeau: { src: 'demo-ecrit-img/d-chapeau.png', x: 359.69, y: 39.87, w: 19.65, h: 15.13 },
         ourson:  { src: 'demo-ecrit-img/d-ourson.png',  x: 337.13, y: 72.31, w: 27.91, h: 25.04 },
-        fusee:   { src: 'demo-ecrit-img/d-fusee.png',   x: 369.26, y: 86.99, w: 9.57,  h: 31.78 },
+        fusee:   { src: 'demo-ecrit-img/d-fusee.png',   x: 365.80, y: 86.99, w: 9.57,  h: 31.78 },
         nuage:   { src: 'demo-ecrit-img/d-nuage.png',   x: 358.57, y: 3.18,  w: 27.49, h: 16.46,
                    goutte: [0.503, 0.887, 0.226] }   // petite goutte sous le nuage : centre x, centre y, hauteur (fractions de l'image)
       },
@@ -140,6 +140,10 @@
     if (cache) r.setAttribute('visibility', 'hidden');
     t._joint = r;
   }
+  // « devant: true » sur un symbole : dessiné par-dessus les autres symboles (chapeau du q devant le nuage, Julie 28 déc.).
+  function devant(L, svg) {
+    svg.querySelectorAll('image[data-nom]').forEach(function (im) { if (L.symboles[im.dataset.nom].devant) im.parentNode.appendChild(im); });
+  }
   // Lettre complète avec ses symboles (en-tête).
   function vueModele(L) {
     var svg = el('svg', { viewBox: L.cadre.join(' '), class: 'vue modele' });
@@ -148,6 +152,7 @@
     var gs = el('g', { class: 'symboles' }, svg);   // lettre du haut de la page : symboles PAR-DESSUS les traits (Julie)
     var gd = el('g', { class: 'symboles' }); svg.insertBefore(gd, defs.nextSibling);   // sauf « dessous: true » (ver du g, derrière la lettre dans le Notebook)
     L.traits.forEach(function (t) { t.symboles.forEach(function (nom) { symbole(L, nom, L.symboles[nom].dessous ? gd : gs, false); }); });
+    devant(L, svg);
     return svg;
   }
   // Case n du haut : les traits déjà faits (pâles) + le nouveau trait en gris,
@@ -171,6 +176,7 @@
         if (j === n - 1) nouveaux.push(im);
       });
     }
+    devant(L, svg);
     return { svg: svg, trace: trace, nouveaux: nouveaux };
   }
 
@@ -189,6 +195,7 @@
     L.traits.forEach(function (t) {
       symboles.push(t.symboles.map(function (nom) { var im = symbole(L, nom, gs, false); im.style.opacity = 0; return im; }));
     });
+    devant(L, svg);
     return { svg: svg, traces: traces, symboles: symboles };
   }
 
@@ -674,9 +681,16 @@
     var cle = decodeURIComponent((location.hash || '#d').slice(1)).split('/')[0];
     chargerLettre(cle, function () { demarrer(cle); });
   });
+  window.addEventListener('hashchange', function () { location.reload(); });   // autre lettre dans la même page
   function demarrer(cle) {
     var retour = document.getElementById('retour');
     retour.href = 'index.html#lettre-' + cle.toLowerCase();
+    if (/^[a-z]$/i.test(cle)) {     // passer de la minuscule à la majuscule (et l'inverse)
+      var maj = cle === cle.toLowerCase(), autre = document.getElementById('autre');
+      autre.textContent = (maj ? cle.toUpperCase() + ' majuscule' : cle.toLowerCase() + ' minuscule') + ' →';
+      autre.href = '#' + (maj ? cle.toUpperCase() : cle.toLowerCase());
+      autre.hidden = false;
+    }
     if (!LETTRES[cle]) {           // lettre pas encore faite
       document.getElementById('titre').textContent = "J'écris : " + cle;
       document.getElementById('demo').innerHTML = '<p class="bientot">La démonstration de cette lettre arrive bientôt.</p>';

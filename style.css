@@ -170,7 +170,10 @@ a.tuile { text-decoration: none; }
 .cadre-lettre { border: 6px solid #000; background: #fff; color: #000; font-family: "Trace", sans-serif; font-size: clamp(2.6rem, 9vw, 4rem); line-height: 1; padding: 6px 22px 12px; }
 .tuile.vois-groupe { grid-column: span 2; aspect-ratio: auto; display: flex; gap: 12%; justify-content: center; text-decoration: none; }
 .tuile.symboles img { padding: 8px; box-sizing: border-box; }
-.bande-demo { grid-column: 1 / 4; background: #fff; color: #222; border: 0; border-radius: 10px; padding: 12px; font: inherit; font-size: 1.15rem; cursor: pointer; text-align: center; text-decoration: none; }
+.rangee-ecrit.deux-lignes .tuile.icone { grid-row: auto; aspect-ratio: 1.1; }
+.nom-demo { color: #fff; font-size: clamp(.85rem, 3.2vw, 1.15rem); line-height: 1.15; display: grid; place-items: center; text-align: center; }
+.bouton-demo { background: #fff; color: #222; border-radius: 10px; padding: 8px; font-size: 1.15rem; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.bouton-demo b { font-weight: normal; font-size: 2rem; line-height: 1; }
 .mots .mot-son { display: block; border: 0; padding: 0; background: none; cursor: pointer; }
 .mots .mot-son:active { transform: scale(.96); }
 .liens-lettre { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 18px auto 0; max-width: 760px; }
