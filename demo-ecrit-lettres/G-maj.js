@@ -18,7 +18,7 @@
       chapeau: { src: 'demo-ecrit-img/G-maj-chapeau.png', x: 666.67, y: 38.68, w: 31.38, h: 24.25 },
       ourson:  { src: 'demo-ecrit-img/G-maj-ourson.png',  x: 632.74, y: 88.92, w: 27.12, h: 24.12 },
       // le camion recule vers la gauche : c'est son arrière (en bas à gauche) qui est au bout du trait
-      camion:  { src: 'demo-ecrit-img/G-maj-camion.png',  x: 676.65, y: 72.38, w: 30.25, h: 15.5, poignee: [0.03, 1.0] }
+      camion:  { src: 'demo-ecrit-img/G-maj-camion.png',  x: 676.65, y: 72.38, w: 30.25, h: 15.5, poignee: [-0.004, 0.841] }
     },
     traits: [
       { nom: 'la caverne', couleur: '#6e828c', symboles: ['chapeau', 'ourson'], cavalier: 'chapeau', duree: 3.0,

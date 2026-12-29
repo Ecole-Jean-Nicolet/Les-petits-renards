@@ -3,29 +3,29 @@
 // remonte et glisse du sommet jusqu'en bas à droite (on lève le crayon), puis la voiture fait la barre
 // de gauche à droite (on lève le crayon). Chaque trait repart de son propre point : pas de sansLever.
 // Chemins = ligne du milieu du trait dans la 1re image de la vidéo (pixels vidéo) ;
-// calcul : code/outils/demo-ecrit/chemins_a_A.py.
+// une fillette par glissade (Julie, 28 déc.) : k_z/retouches.py ; calcul : code/outils/demo-ecrit/chemins_a_A.py.
 (function () {
-  var GAUCHE = [[526, 399], [477, 527], [429, 656], [380, 784], [332, 912], [284, 1040], [235, 1169], [187, 1297]];
-  var DROITE = [[526, 399], [574, 527], [622, 656], [671, 784], [719, 912], [767, 1040], [816, 1169], [864, 1297]];
-  var BARRE = [[344, 880], [396, 880], [448, 880], [500, 880], [551, 880], [603, 880], [655, 880], [707, 880]];
+  var T1 = [[526, 399], [477, 527], [429, 656], [380, 784], [332, 912], [284, 1040], [235, 1169], [187, 1297]];
+  var T2 = [[526, 399], [574, 527], [622, 656], [671, 784], [719, 912], [767, 1040], [816, 1169], [864, 1297]];
+  var T3 = [[344, 880], [396, 880], [448, 880], [500, 880], [551, 880], [603, 880], [655, 880], [707, 880]];
   DEMO_LETTRE('A', {
     nom: 'A majuscule',
     video: true, epaisseur: 49,                       // trait de la vidéo : 49 px
     // pixels de la vidéo -> page (calée sur le A du SMART Notebook : même hauteur, même centre)
     origine: [40.353, 8.641], echelle: 0.078396,
-    cadre: [16, -13, 98, 160],                         // plus large : la voiture est à gauche de la lettre
+    cadre: [17.10, -9.58, 96.85, 158.02],                         // plus large : la voiture est à gauche de la lettre
     symboles: {
-      // poignee = point du symbole posé sur le trait quand il avance
-      fillette: { src: 'demo-ecrit-img/Amaj-fillette.png', x: 49.2, y: 20.1, w: 27.8, h: 42.8, poignee: [0.95, 0.27] },
+      fillette: { src: 'demo-ecrit-img/A-maj-fillette.png', x: 51.20, y: 26.61, w: 27.29, h: 41.93, poignee: [0.743, 0.957] },
+      fillette2: { src: 'demo-ecrit-img/A-maj-fillette2.png', x: 84.66, y: 26.63, w: 27.29, h: 41.93, poignee: [0.257, 0.956] },
       voiture:  { src: 'demo-ecrit-img/Amaj-voiture.png',  x: 19.1, y: 54.3, w: 40.4, h: 26.5, poignee: [0.95, 0.87] }
     },
     traits: [
       { nom: 'la glissade', couleur: '#015502', symboles: ['fillette'], cavalier: 'fillette', duree: 1.6,
-        chemin: GAUCHE, ronds: [true, true] },
-      { nom: 'la glissade', couleur: '#015502', symboles: [], cavalier: 'fillette', duree: 1.6,
-        chemin: DROITE, ronds: [true, true] },
+        chemin: T1, ronds: [true, true] },
+      { nom: 'la glissade', couleur: '#015502', symboles: ['fillette2'], cavalier: 'fillette2', duree: 1.6,
+        chemin: T2, ronds: [true, true] },
       { nom: 'la voiture', couleur: '#ea3323', symboles: ['voiture'], cavalier: 'voiture', duree: 1.8,
-        chemin: BARRE, ronds: [true, true] }
+        chemin: T3, ronds: [true, true] }
     ]
   });
 })();

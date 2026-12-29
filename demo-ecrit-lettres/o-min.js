@@ -11,7 +11,7 @@
     cadre: [14.43, 251.17, 76.0, 124.0],
     symboles: {
       virevent: { src: 'demo-ecrit-img/o-min-virevent.png', x: 38.9, y: 297.19, w: 26.85, h: 31.32, pivot: [0.5, 0.5] },
-      point: { src: 'demo-ecrit-img/o-min-point.png', x: 61.06, y: 286.55, w: 13.25, h: 13.25 }
+      point: { src: 'demo-ecrit-img/o-min-point.png', x: 55.11, y: 283.47, w: 10, h: 10 }
     },
     traits: [
       { nom: "le vire-vent", couleur: '#ee7139', symboles: ['virevent', 'point'], cavalier: 'virevent', duree: 3.2,

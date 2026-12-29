@@ -362,8 +362,24 @@
     $('consigne').hidden = !(e === 'atoi' && consigne);   // seulement quand c'est l'enfant qui écrit
   }
 
+  // La LETTRE est au centre de la case, pas l'ensemble lettre + symboles (Julie, 28 déc.) : une voiture peut dépasser
+  // un peu sur le bord de la case. La vue s'agrandit seulement si un symbole dépasserait trop.
+  function centrer(L) {
+    if (!L.video || L.centre) return;
+    var x = [], y = [], ep = L.epaisseur * L.echelle / 2;
+    L.traits.forEach(function (t) { t.chemin.forEach(function (p) { var q = vers(L, p); x.push(q[0]); y.push(q[1]); }); });
+    var x0 = Math.min.apply(null, x) - ep, x1 = Math.max.apply(null, x) + ep, y0 = Math.min.apply(null, y) - ep, y1 = Math.max.apply(null, y) + ep;
+    var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, dx = (x1 - x0) / 2 / 0.8, dy = (y1 - y0) / 2;
+    L.traits.forEach(function (t) { t.symboles.forEach(function (nom) {
+      var s = L.symboles[nom];
+      dx = Math.max(dx, cx - s.x, s.x + s.w - cx); dy = Math.max(dy, cy - s.y, s.y + s.h - cy);
+    }); });
+    var w = Math.max(76, dx / 0.62, dy / 0.54 * 76 / 124), h = w * 124 / 76;
+    L.cadre = [cx - w / 2, cy - h / 2, w, h]; L.centre = true;
+  }
   function construire(cle) {
     var L = LETTRES[cle];
+    centrer(L);
     var page = $('demo');
     page.innerHTML = '';
     var tete = document.createElement('div'); tete.className = 'tete';

@@ -14,7 +14,8 @@ h1 { font-weight: normal; font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 4px 0 1
 #demo { background: #fff; color: #111; border-radius: 18px; padding: 18px 18px 26px; }
 .tete { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .tete .icone { width: 110px; height: auto; border-radius: 10px; }
-.tete .modele { width: 110px; height: auto; }
+.tete { gap: 34px !important; }
+.tete .modele { width: 110px; height: auto; overflow: visible; }   /* lettre centrée : une voiture peut dépasser */
 .bande { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, calc((100% - 28px) / 3)); justify-content: center;   /* toujours la taille d.une case sur 3 (Julie) */ gap: 14px; background: #111; padding: 14px; border-radius: 10px; }
 .dessous { display: flex; justify-content: center; align-items: center; gap: 18px; padding: 0 14px; }
 .dessous .boutons { flex-direction: column; margin: 0; flex-wrap: nowrap; }
@@ -31,7 +32,7 @@ h1 { font-weight: normal; font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 4px 0 1
 .case.actif { background: #ffe14a; }   /* la case où l'action se passe : jaune soleil, derrière la lettre */
 .fleche { color: #e8590c; height: 26px; margin: 8px 14px; }
 .fleche svg { width: 100%; height: 100%; display: block; }
-.symboles image { transform-box: fill-box; transform-origin: center; }
+.symboles image { pointer-events: none; transform-box: fill-box; transform-origin: center; }
 @keyframes doux { from { opacity: 0; } }
 .apparait-doux { animation: doux .6s ease-out both; }
 .apparait { animation: apparait .6s ease-out both; }
@@ -64,7 +65,7 @@ body { touch-action: manipulation; }
   <div id="demo"></div>
   <div class="boutons"><button id="jouer">▶ Regarder</button><button id="essayer">✍ À moi !</button><span id="etat" hidden></span><span id="consigne" hidden>✏️ Ne lève pas ton crayon !</span><button id="revoir" hidden>↺ Revoir</button><button id="effacer" hidden>Effacer</button><button id="refaire" hidden>↺ Recommencer<br>ce trait</button><button id="recommencer" hidden>⏮ Recommencer<br>au début</button></div>
 </main>
-<script src="demo-ecrit.js?v=ec82a32b"></script>
+<script src="demo-ecrit.js?v=45c5889e"></script>
 <script src="signaler-lien.js?v=0e440cd6"></script>
 </body>
 </html>
