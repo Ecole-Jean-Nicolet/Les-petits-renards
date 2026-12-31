@@ -4,14 +4,15 @@
 (function () {
   "use strict";
 
+  // « total » et « cibles » toujours impairs : en « a et A », une majuscule de moins que de minuscules (Julie, 31 déc., 16 h 33).
   const NIVEAUX = [
     { nom: "Seulement la lettre : je la glisse", total: 3, cibles: 3, glisser: true, encercler: false, taille: 0.78 },
     { nom: "Seulement la lettre : je la glisse, puis je l\u2019encercle", total: 3, cibles: 3, glisser: true, encercler: true, indice: "reste", taille: 0.74 },
-    { nom: "Parmi d\u2019autres lettres : je la glisse", total: 6, cibles: 2, glisser: true, encercler: false, taille: 0.72 },
-    { nom: "Parmi d\u2019autres lettres : je la glisse, puis je l\u2019encercle (avec indice)", total: 8, cibles: 3, glisser: true, encercler: true, indice: "reste", taille: 0.68 },
-    { nom: "Plus de lettres : l\u2019indice s\u2019efface quand je touche", total: 12, cibles: 3, glisser: true, encercler: true, indice: "efface", taille: 0.6 },
-    { nom: "Petites lettres : je glisse et j\u2019encercle sans indice", total: 18, cibles: 4, glisser: true, encercler: true, indice: "aucun", taille: 0.52 },
-    { nom: "Toutes petites : j\u2019encercle seulement", total: 24, cibles: 5, glisser: false, encercler: true, indice: "aucun", taille: 0.46 }
+    { nom: "Parmi d\u2019autres lettres : je la glisse", total: 7, cibles: 3, glisser: true, encercler: false, taille: 0.72 },
+    { nom: "Parmi d\u2019autres lettres : je la glisse, puis je l\u2019encercle (avec indice)", total: 9, cibles: 3, glisser: true, encercler: true, indice: "reste", taille: 0.68 },
+    { nom: "Plus de lettres : l\u2019indice s\u2019efface quand je touche", total: 13, cibles: 3, glisser: true, encercler: true, indice: "efface", taille: 0.6 },
+    { nom: "Petites lettres : je glisse et j\u2019encercle sans indice", total: 19, cibles: 5, glisser: true, encercler: true, indice: "aucun", taille: 0.52 },
+    { nom: "Toutes petites : j\u2019encercle seulement", total: 25, cibles: 5, glisser: false, encercler: true, indice: "aucun", taille: 0.46 }
   ];
   const MILIEU = 4;
   const CAS = { deux: "a et A", min: "minuscule seulement", maj: "majuscule seulement" };
@@ -94,19 +95,19 @@
 
   // ---- Construction d'une page ----
   const melange = (t) => { for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; };
-  const formes = () => (cas === "min" ? [l] : cas === "maj" ? [L] : [l, L, l, l, l]);   // une seule majuscule, le reste en minuscules (Julie, 31 déc.)
+  const formes = () => (cas === "min" ? [l] : cas === "maj" ? [L] : [l, L]);   // a, A, a, A, a : une majuscule de moins que de minuscules
   let lettres = [];   // { c, cible, fait, el, x, y, fs }
   let phase = null;   // null | { type: "encercler", lettre } | "fini"
   let pagesReussies = 0;
 
   function autres(n) {
-    const veutMaj = () => (cas === "maj" ? true : cas === "min" ? false : Math.random() < 0.25);
+    const veutMaj = () => (cas === "maj" ? true : cas === "min" ? false : Math.random() < 0.5);
     const res = [];
     let semblables = melange(((PAREILLES[l] || "") + (PAREILLES[L] || "")).split("")
       .filter((c) => c.toLowerCase() !== l && c !== "é" && (cas === "deux" || (cas === "maj") === (c === c.toUpperCase()))));
     const estMaj = (c) => c !== c.toLowerCase();
-    // « a et A » : au moins deux tiers de minuscules, on en voit bien plus dans les textes (Julie, 31 déc.).
-    const maxMaj = cas === "deux" ? Math.floor(n / 3) : n;
+    // « a et A » : moitié majuscules, moitié minuscules parmi les autres lettres.
+    const max = cas === "deux" ? Math.ceil(n / 2) : n;
     while (res.length < n) {
       let c;
       if (semblables.length && res.length < Math.ceil(n / 2)) c = semblables.pop();
@@ -115,7 +116,7 @@
         if (c === l) continue;
         if (veutMaj()) c = c.toUpperCase();
       }
-      if (res.filter((x) => x === c).length >= 2 || (estMaj(c) && res.filter(estMaj).length >= maxMaj)) continue;
+      if (res.filter((x) => x === c).length >= 2 || res.filter((x) => estMaj(x) === estMaj(c)).length >= max) continue;
       res.push(c);
     }
     return res;
