@@ -129,9 +129,9 @@
       '<div class="carte-lettre">' +
       '<div class="entete-cahier"><span class="cadre-lettre">' + x.l + (x.sansMajuscule ? "" : " " + M) + "</span></div>" +
       rang("entend", "J\u2019entends",
-        tuile(x.personnage ? '<img src="lettres-img/' + x.personnage + '" alt="Personnage">' + (x.son ? '<span class="mini-jouer">▶</span>' : "") : vide("Personnage à venir"),
+        tuile(x.personnage ? '<img src="lettres-img/' + x.personnage + '?v=3012" alt="Personnage">' + (x.son ? '<span class="mini-jouer">▶</span>' : "") : vide("Personnage à venir"),
           x.son ? 'data-trace="son"' : 'data-bientot="son"'),
-        tuile(x.bouche ? '<img src="lettres-img/' + x.bouche + '" alt="Bouche">' + (x.boucheSon ? '<span class="mini-jouer">▶</span>' : "") : vide(x.l === "h" ? "Pas de bouche :<br>le h est muet" : "Bouche à venir"), x.boucheSon ? 'data-bouche="bouches-son/' + x.boucheSon + '.mp4" aria-label="Entendre le son et voir la bouche bouger"' : 'data-bientot="' + (x.l === "h" ? "muet" : "bouche") + '"'),
+        tuile(x.bouche ? '<img src="lettres-img/' + x.bouche + '" alt="Bouche">' + (x.boucheSon ? '<span class="mini-jouer">▶</span>' : "") : vide(x.l === "h" ? "Pas de bouche :<br>le h est muet" : "Bouche à venir"), x.boucheSon ? 'data-bouche="bouches-son/' + x.boucheSon + '.mp4?v=3012" aria-label="Entendre le son et voir la bouche bouger"' : 'data-bientot="' + (x.l === "h" ? "muet" : "bouche") + '"'),
         x.chanson ? tuile('<img src="lettres-img/chanson-' + x.l + '.jpg" alt="Chanson"><span class="mini-jouer">♪</span>', 'data-trace="chanson"') : tuile(vide("♪<br>Chanson à venir"), 'data-bientot="chanson"'),
         x.appli ? '<a class="tuile" href="' + x.appli + '" target="_blank" rel="noopener"><img src="lettres-img/jeu-' + x.l + '.jpg" alt="Jeu des mots"><span class="mini-jouer">▶</span></a>' : tuile(vide("Jeu des mots<br>à venir"), 'data-bientot="appli"'),
         x.appli && x.mots ? '<div class="mots">' + Array.from({ length: x.mots }, (_, i) =>
