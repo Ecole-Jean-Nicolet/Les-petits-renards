@@ -98,11 +98,15 @@
     return { sans: videoChanson(x), chiffre: true, avec: null, nom: "La chanson du " + x.l, ratio: 16 / 9, couleur: ENCRE_LETTRES, debutAvec: 0, finSans: 0, vitesse: 1, uneFois: true };
   }
 
+  const CAHIERS = [["minuscules", "Cahier des minuscules"], ["majuscules", "Cahier des majuscules"]].map(([f, n]) =>
+    '<a class="bouton" href="cahiers/cahier-' + f + '.pdf" download="' + n + '.pdf">⬇ ' + n + "</a>").join("");
   function pageLettres() {
     return haut() + '<h2 class="titre-page">Sons et tracés des lettres</h2>' +
       '<div class="grille-lettres">' + LETTRES.map((x) =>
         '<a href="#lettre-' + x.l + '">' + x.l + (x.sansMajuscule ? "" : " " + x.l.toUpperCase()) + "</a>").join("") +
-      "</div>";
+      "</div>" +
+      // Toutes les pages d'écriture, en 2 fichiers (Julie, 31 déc.).
+      '<div class="liens-lettre cahiers"><span>Pages d\u2019écriture à imprimer :</span>' + CAHIERS + "</div>";
   }
 
   // Carte d'une lettre, disposée comme le cahier de Julie : « a A » encadré en haut,
@@ -125,6 +129,7 @@
       '<button class="' + cls + '" data-bientot="' + nom + '">' + contenu + "</button>";
     const demo = (maj) => '<a class="bouton-demo" href="' + OUTILS.demo(x, maj) + '" aria-label="' + (maj ? M + " majuscule" : x.l + " minuscule") +
       ', un trait à la fois">✏️ <b>' + (maj ? M : x.l) + "</b></a>";
+    const imprimer = (c) => '<a class="bouton-demo" href="imprimer-lettre.html#' + c + '" aria-label="Page d\u2019écriture à imprimer, ' + c + (c === M ? " majuscule" : " minuscule") + '">🖨️ <b>' + c + "</b></a>";
     return haut({ route: "lettres", nom: "Toutes les lettres" }) +
       '<div class="carte-lettre">' +
       '<div class="entete-cahier"><span class="cadre-lettre">' + x.l + (x.sansMajuscule ? "" : " " + M) + "</span></div>" +
@@ -141,7 +146,9 @@
       rang("ecrit", "J\u2019écris", trace(false), trace(true),
         // Démonstration « un trait à la fois » : un bouton sous chaque tracé (minuscule, majuscule).
         '<span class="nom-demo">Un trait<br>à la fois</span>',
-        demo(false), x.sansMajuscule ? "" : demo(true)) +
+        demo(false), (x.sansMajuscule ? "" : demo(true)) +
+        // Page d'écriture à imprimer, minuscule et majuscule (Julie, 31 déc.) ; pas de page pour le é.
+        (x.sansMajuscule ? "" : '<span class="nom-demo">Page à<br>imprimer</span>' + imprimer(x.l) + imprimer(M))) +
       "</div>" +
       // Liens directs à copier (pour un document ou un SMART Notebook).
       '<div class="liens-lettre">' +

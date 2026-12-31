@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page à imprimer</title>
+<style>
+@font-face { font-family: "Trace"; src: url("polices/trace-quebecois.otf") format("opentype"); font-display: swap; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: #000; color: #fff; }
+body { font-family: "Trace", "Comic Sans MS", system-ui, sans-serif; padding: 16px 20px 40px; }
+main { max-width: 760px; margin: 0 auto; }
+.retour { color: #ddd; text-decoration: none; font-size: 1.3rem; display: inline-block; padding: 6px 0; }
+.barre { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 4px 0 14px; }
+h1 { font-weight: normal; font-size: clamp(1.6rem, 5vw, 2.4rem); margin: 0; }
+#imprimer, .bouton { font: inherit; font-size: 1.5rem; padding: 8px 24px; border-radius: 999px; border: 2px solid #5a4030; background: #3b2a20; color: #fff; cursor: pointer; }
+#imprimer:disabled { opacity: .5; }
+#feuille { background: #fff; border-radius: 8px; padding: 5%; }
+#feuille > svg { display: block; width: 100%; height: auto; }
+.autres { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 18px; }
+.autres a { color: #fff; text-decoration: none; font-size: 1.5rem; min-width: 44px; padding: 6px 0; text-align: center; border: 2px solid #444; border-radius: 8px; }
+.autres a.ici { background: #fff; color: #000; }
+h2 { font-weight: normal; font-size: 1.5rem; text-align: center; margin: 26px 0 0; }
+.cahiers { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; }
+.bouton { text-decoration: none; }
+@page { size: letter portrait; margin: 0.5in; }
+@media print {
+  html, body { background: #fff; padding: 0; }
+  main { max-width: none; }
+  .ecran-seulement, main ~ * { display: none !important; }
+  #feuille { padding: 0; border-radius: 0; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="ecran-seulement">
+    <a id="retour" class="retour" href="index.html#lettres">← Retour à la lettre</a>
+    <div class="barre"><h1 id="titre"></h1><button id="imprimer" disabled>🖨️ Imprimer</button></div>
+  </div>
+  <div id="feuille"></div>
+  <div class="ecran-seulement">
+    <h2>Choisis une autre lettre</h2>
+    <nav id="minuscules" class="autres" aria-label="Minuscules"></nav>
+    <nav id="majuscules" class="autres" aria-label="Majuscules"></nav>
+    <h2>Le cahier au complet (26 pages)</h2>
+    <div class="cahiers">
+      <a class="bouton" href="cahiers/cahier-minuscules.pdf" download="Cahier des minuscules.pdf">⬇ Cahier des minuscules</a>
+      <a class="bouton" href="cahiers/cahier-majuscules.pdf" download="Cahier des majuscules.pdf">⬇ Cahier des majuscules</a>
+    </div>
+  </div>
+</main>
+<script src="prenom/lettres.js?v=520a2962"></script>
+<script src="imprimer-symboles.js?v=460daec0"></script>
+<script src="imprimer-lettre.js?v=d51b745f"></script>
+<script src="signaler-lien.js?v=0e440cd6"></script>
+</body>
+</html>
