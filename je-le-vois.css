@@ -34,10 +34,10 @@ button { font: inherit; cursor: pointer; }
 .jv-prendre.attire { animation: attire 1.2s ease-in-out 2; }
 .jv-prendre.en-main { opacity: .3; }
 .jv-pastille { width: 58px; height: 58px; border-radius: 50%; border: 4px dashed #888; display: grid; place-items: center; font-size: 2.4rem; line-height: 1; padding-bottom: 4px; transition: background .3s, border-color .3s; }
-.jv-pastille.pleine { border: 4px solid var(--vedette); background: var(--vedette); color: #fff; animation: remplit .5s ease-out; }
+.jv-pastille.pleine { border: 4px solid #f2b01e; background: transparent; padding-bottom: 0; animation: remplit .5s ease-out; }
 @keyframes remplit { 50% { transform: scale(1.35); } }
-.jv-jeton.trouve { animation: trouve .5s ease-out forwards; }
-@keyframes trouve { 0% { transform: scale(1); } 40% { transform: scale(1.35); background: var(--vedette); color: #fff; } 100% { transform: scale(0); opacity: 0; } }
+.jv-jeton.trouve { animation: trouve .25s ease-out forwards; }
+@keyframes trouve { to { transform: scale(.6); opacity: 0; } }
 .jv-jeton.parti { width: 0; margin: 0 -5px; border-width: 0; opacity: 0; }
 .jv-plateau-zone { flex: 1; display: flex; gap: 16px; align-items: stretch; min-height: 0; }
 @media (orientation: portrait) { .jv-plateau-zone { flex-direction: column; } .jv-bac { flex-direction: row; justify-content: center; } }
@@ -64,13 +64,13 @@ button { font: inherit; cursor: pointer; }
 .jv-lettre.secoue { animation: secoue .4s; }
 @keyframes secoue { 25% { transform: translate(-56%, -54%); } 75% { transform: translate(-44%, -54%); } }
 /* L'enfant attend trop longtemps : les lettres à trouver grossissent et clignotent un court moment */
-.jv-lettre.clignote { animation: clignote 2s ease-in-out; }
+/* Six secondes, lentement : grosse et rouge, puis petite (Julie, 31 déc. : les enfants ne la voyaient pas). */
+.jv-lettre.clignote, .jv-lettre.posee.clignote { animation: clignote 1.5s ease-in-out 4; z-index: 2; }
 @keyframes clignote {
   0%, 100% { transform: translate(-50%, -54%) scale(1); }
-  15%, 45%, 75% { transform: translate(-50%, -54%) scale(1.4); color: var(--vedette); }
-  30%, 60%, 90% { transform: translate(-50%, -54%) scale(1.15); }
+  30%, 55% { transform: translate(-50%, -54%) scale(1.6); color: var(--vedette); }
+  85% { transform: translate(-50%, -54%) scale(.8); }
 }
-.jv-lettre.posee.clignote { animation: clignote 2s ease-in-out; }
 .jv-dessin { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .jv-plateau.encercler .jv-dessin { pointer-events: auto; cursor: crosshair; }
 .jv-indice { fill: none; stroke: #9a9a9a; stroke-width: 5; stroke-dasharray: 14 12; stroke-linecap: round; }
@@ -93,6 +93,9 @@ button { font: inherit; cursor: pointer; }
 /* Bulle « Oui, bravo ! » */
 .jv-bulle { position: fixed; z-index: 40; transform: translate(-50%, -100%); background: #fff; color: #000; border: 4px solid var(--vedette); border-radius: 24px; padding: 6px 20px; font-size: 2rem; pointer-events: none; animation: bulle .3s ease-out; white-space: nowrap; }
 .jv-bulle.oups { border-color: #888; }
+/* Bravo : grand, doré, en haut de la page (Julie, 31 déc. : « le bravo ne se voit plus trop »). */
+.jv-bulle.bravo { transform: translate(-50%, -50%); background: #ffd23f; border: 6px solid #fff; border-radius: 34px; padding: 8px 40px; font-size: clamp(2.8rem, 8vw, 4.6rem); line-height: 1.15; box-shadow: 0 8px 30px rgba(0,0,0,.5); animation: bravo .6s ease-out; }
+@keyframes bravo { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 55% { transform: translate(-50%, -50%) scale(1.18); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); } }
 @keyframes bulle { from { transform: translate(-50%, -60%) scale(.5); opacity: 0; } }
 
 /* Fin de page */

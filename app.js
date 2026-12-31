@@ -117,7 +117,7 @@
     const rang = (icone, nom, t1, t2, t3, t4, t5) =>
       '<div class="rangee rangee-' + icone + (t3 ? " deux-lignes" : "") + (t5 ? " trois-lignes" : "") + '"><div class="tuile icone"><img src="lettres-img/icone-' + icone + '.png" alt=""><span>' + nom + "</span></div>" + t1 + t2 + (t3 || "") + (t4 || "") + (t5 || "") + "</div>";
     const trace = (maj) => (maj && x.sansMajuscule) ? tuile(vide("—"), "disabled", "inactive") :
-      tuile('<img src="lettres-img/symboles/' + (maj ? "maj-" : "min-") + x.l + '.png" alt="' + (maj ? M : x.l) + ' avec ses symboles"><span class="mini-jouer">▶</span>',
+      tuile('<img src="lettres-img/symboles/' + (maj ? "maj-" : "min-") + x.l + '.png?v=3112" alt="' + (maj ? M : x.l) + ' avec ses symboles"><span class="mini-jouer">▶</span>',
         'data-trace="' + (maj ? "maj" : "min") + '"', "symboles");
     // Liens vers les outils en préparation (jeu « Je le vois », démonstration de « J'écris ») : « à venir » tant qu'ils n'existent pas.
     const outil = (nom, contenu, cls) => (window.OUTILS && OUTILS[nom]) ?
@@ -129,9 +129,9 @@
       '<div class="carte-lettre">' +
       '<div class="entete-cahier"><span class="cadre-lettre">' + x.l + (x.sansMajuscule ? "" : " " + M) + "</span></div>" +
       rang("entend", "J\u2019entends",
-        tuile(x.personnage ? '<img src="lettres-img/' + x.personnage + '?v=3012" alt="Personnage">' + (x.son ? '<span class="mini-jouer">▶</span>' : "") : vide("Personnage à venir"),
+        tuile(x.personnage ? '<img src="lettres-img/' + x.personnage + '?v=3112" alt="Personnage">' + (x.son ? '<span class="mini-jouer">▶</span>' : "") : vide("Personnage à venir"),
           x.son ? 'data-trace="son"' : 'data-bientot="son"'),
-        tuile(x.bouche ? '<img src="lettres-img/' + x.bouche + '" alt="Bouche">' + (x.boucheSon ? '<span class="mini-jouer">▶</span>' : "") : vide(x.l === "h" ? "Pas de bouche :<br>le h est muet" : "Bouche à venir"), x.boucheSon ? 'data-bouche="bouches-son/' + x.boucheSon + '.mp4?v=3012" aria-label="Entendre le son et voir la bouche bouger"' : 'data-bientot="' + (x.l === "h" ? "muet" : "bouche") + '"'),
+        tuile(x.bouche ? '<img src="lettres-img/' + x.bouche + '" alt="Bouche">' + (x.boucheSon ? '<span class="mini-jouer">▶</span>' : "") : vide(x.l === "h" ? "Pas de bouche :<br>le h est muet" : "Bouche à venir"), x.boucheSon ? 'data-bouche="bouches-son/' + x.boucheSon + '.mp4?v=3112" aria-label="Entendre le son et voir la bouche bouger"' : 'data-bientot="' + (x.l === "h" ? "muet" : "bouche") + '"'),
         x.chanson ? tuile('<img src="lettres-img/chanson-' + x.l + '.jpg" alt="Chanson"><span class="mini-jouer">♪</span>', 'data-trace="chanson"') : tuile(vide("♪<br>Chanson à venir"), 'data-bientot="chanson"'),
         x.appli ? '<a class="tuile" href="' + x.appli + '" target="_blank" rel="noopener"><img src="lettres-img/jeu-' + x.l + '.jpg" alt="Jeu des mots"><span class="mini-jouer">▶</span></a>' : tuile(vide("Jeu des mots<br>à venir"), 'data-bientot="appli"'),
         x.appli && x.mots ? '<div class="mots">' + Array.from({ length: x.mots }, (_, i) =>
@@ -416,6 +416,7 @@
   }
   function arreterLettre() { tour++; voix.pause(); ls = null; etape = ""; pauseVoulue = false; gestesVideo = []; lettre.classList.remove("visible", "posee"); lettre.innerHTML = ""; majuscule.classList.remove("visible", "clignote"); majuscule.innerHTML = ""; pictoSeul.classList.remove("visible"); boite.classList.remove("avec-lettre"); }
   window.addEventListener("resize", () => {
+    mesurerHauteur();
     if (!ls || lecteur.hidden) return;
     lettre.style.transition = "none";
     placerLettre(["glisse", "bouche", "qui", "suite"].includes(etape) ? "pose" : "haut");
@@ -445,6 +446,9 @@
     montrer(vSans);
     lecteur.classList.remove("ferme");
     lecteur.hidden = false;
+    mesurerHauteur();
+    bv = (ls && (window.BOUCHE_VIDEO || {})[v.lettre]) || null;
+    if (bv) ["left", "top", "width", "height"].forEach((c, i) => { boucheTouche.style[c] = bv[2 + i] / (i % 2 ? 7.2 : 12.8) + "%"; });
     effacer();
     if (toucher && v.avec) deverrouiller();
     if (ls) {
@@ -473,6 +477,13 @@
       [vSans, vAvec].forEach((x) => { x.removeAttribute("src"); x.load(); });
     }, 300);
     if (changerLien && lecteur.dataset.retour) history.replaceState(null, "", "#" + lecteur.dataset.retour);
+  }
+  // Hauteur vraiment visible (sur iPad à l'horizontale, 100vh dépasse parfois l'écran) : sinon les boutons Effacer et Réduire
+  // descendent sur la bande de lecture et le toucher fait avancer la vidéo (Julie, 31 déc.).
+  function mesurerHauteur() {
+    if (lecteur.hidden) return;
+    const vv = window.visualViewport, h = vv && vv.scale < 1.01 ? Math.min(lecteur.clientHeight, vv.height) : lecteur.clientHeight;
+    if (h) lecteur.style.setProperty("--vh", h + "px");
   }
   // Fin de la vidéo sans trait : on n'attend pas que tout s'efface (finSans), on passe au crayon.
   function surveiller() {
@@ -517,8 +528,21 @@
   bande.setAttribute("role", "slider");
   bande.setAttribute("aria-label", "Avancer ou reculer la vidéo");
   bande.setAttribute("aria-valuemin", 0);
-  bande.innerHTML = '<div class="rail"><div class="fait"></div><div class="curseur"></div></div>';
+  bande.innerHTML = '<div class="rail"><div class="fait"></div><div class="curseur"></div><div class="repere-son" hidden>👄</div></div>';
   lecteur.appendChild(bande);
+  // Forme de bouche dans la vidéo du son : on la touche, la vidéo revient au son (BOUCHE_VIDEO, donnees.js).
+  const repere = bande.querySelector(".repere-son"), boucheTouche = document.createElement("button");
+  let bv = null;
+  boucheTouche.id = "bouche-touche"; boucheTouche.hidden = true;
+  boucheTouche.setAttribute("aria-label", "Réécouter le son");
+  ecran.appendChild(boucheTouche);
+  boucheTouche.addEventListener("click", () => {
+    if (!bv || glissement || !dureeSans()) return;
+    debuterGlissement();
+    glissement.joue = true;
+    glisserA(bv[1]);
+    finirGlissement();
+  });
   const rail = bande.querySelector(".rail");
   let glissement = null, finGlissement = 0;
   function dureeSans() { return seq.finSans || vSans.duration || 0; }
@@ -526,6 +550,10 @@
   function montrerBande() {
     const total = dureeSans() + dureeAvec();
     const t = glissement ? glissement.t : active === vSans ? vSans.currentTime : dureeSans() + vAvec.currentTime - seq.debutAvec;
+    const son = !!bv && !!total;
+    repere.hidden = !son;
+    if (son) repere.style.left = bv[1] / total * 100 + "%";
+    boucheTouche.hidden = !son || t < bv[0];
     rail.style.setProperty("--part", total ? Math.min(1, Math.max(0, t / total)) : 0);
     bande.setAttribute("aria-valuemax", Math.round(total));
     bande.setAttribute("aria-valuenow", Math.round(t));
@@ -584,9 +612,16 @@
     try { bande.setPointerCapture(e.pointerId); } catch (_) {}
     debuterGlissement();
     glissement.doigt = e.pointerId;
+    // Toucher la petite bouche : juste au début du son ; si le doigt glisse ensuite, il suit la bande comme d'habitude.
+    if (bv && e.target === repere) { glissement.depart = e.clientX; glissement.joue = true; glisserA(bv[1]); return; }
     glisserA(instant(e));
   });
-  bande.addEventListener("pointermove", (e) => { if (glissement && e.pointerId === glissement.doigt) glisserA(instant(e)); });
+  bande.addEventListener("pointermove", (e) => {
+    if (!glissement || e.pointerId !== glissement.doigt) return;
+    if (glissement.depart !== undefined && Math.abs(e.clientX - glissement.depart) < 12) return;
+    glissement.depart = undefined;
+    glisserA(instant(e));
+  });
   ["pointerup", "pointercancel"].forEach((n) => bande.addEventListener(n, (e) => { if (glissement && e.pointerId === glissement.doigt) finirGlissement(); }));
   bande.addEventListener("keydown", (e) => {
     const pas = { ArrowLeft: -2, ArrowRight: 2 }[e.key];

@@ -226,3 +226,8 @@ window.videoTrace = function (x, maj) {
 window.OUTILS = Object.assign(window.OUTILS || {}, {
   vois: function (x) { return "je-le-vois.html?l=" + x.l; }
 });
+
+// Forme de bouche DANS la vidéo du son (Julie, 31 déc.) : la toucher rejoue le son, et un repère la montre sur la bande de lecture.
+// lettre : [seconde où la carte est en place, seconde où le son commence, x, y, largeur, hauteur de la carte (vidéo 1280×720)].
+// À vérifier quand une vidéo du son change. y et x : pas de carte dans leur vidéo.
+window.BOUCHE_VIDEO = { a: [25.27, 27.9, 828, 372, 328, 326], b: [31.73, 34.4, 832, 376, 316, 200], c: [21.8, 37.8, 712, 502, 196, 172], d: [76.53, 80.3, 890, 376, 314, 214], e: [50.87, 54.15, 926, 372, 318, 318], f: [23.93, 24.65, 902, 364, 326, 326], g: [15.13, 17.8, 834, 376, 314, 316], i: [25.73, 28.3, 832, 376, 316, 316], j: [13.8, 15.6, 800, 390, 382, 302], k: [21.8, 38.2, 712, 502, 196, 172], l: [28.8, 29.35, 834, 376, 314, 316], m: [22.53, 24.8, 826, 484, 402, 200], n: [19.27, 24.5, 816, 456, 404, 240], o: [9.73, 11.45, 868, 376, 314, 316], p: [12.93, 14.9, 865, 456, 385, 204], q: [21.8, 39.8, 712, 502, 196, 172], r: [15.73, 18.3, 824, 370, 326, 326], s: [24.53, 25.35, 720, 448, 400, 248], t: [14.2, 15.9, 865, 466, 385, 229], u: [24.27, 26.6, 936, 380, 288, 288], v: [22.87, 23.0, 866, 434, 384, 260], z: [21.87, 23.4, 860, 434, 396, 264] };

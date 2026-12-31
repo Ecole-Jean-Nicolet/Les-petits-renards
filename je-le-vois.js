@@ -73,7 +73,7 @@
   function montrerBulle(el, txt, oups) {
     const b = el.getBoundingClientRect();
     bulle.textContent = txt;
-    bulle.className = "jv-bulle" + (oups ? " oups" : "");
+    bulle.className = "jv-bulle" + (oups ? " oups" : " bravo");
     bulle.style.left = Math.min(innerWidth - 120, Math.max(120, b.left + b.width / 2)) + "px";
     bulle.style.top = Math.max(60, b.top - 6) + "px";
     // Les bravos, et tous les messages pendant qu'on encercle, vont dans le haut de la page (à la place du titre) :
@@ -82,24 +82,31 @@
       const t = document.querySelector(".jv-haut").getBoundingClientRect();
       bulle.style.left = t.left + t.width / 2 + "px"; bulle.style.top = Math.max(t.bottom, 62) + "px";
     }
+    if (!oups) {   // grand bravo doré, par-dessus le titre et la consigne, jamais sur les lettres à prendre
+      const h = document.querySelector(".jv-haut").getBoundingClientRect(), p = reste.getBoundingClientRect();
+      bulle.style.top = (h.top + p.top) / 2 + "px";
+    }
     bulle.hidden = false;
     void bulle.offsetWidth; bulle.style.animation = "none"; void bulle.offsetWidth; bulle.style.animation = "";
     clearTimeout(minuterieBulle);
-    minuterieBulle = setTimeout(() => { bulle.hidden = true; }, 1500);
+    minuterieBulle = setTimeout(() => { bulle.hidden = true; }, oups ? 1800 : 2400);
   }
 
   // ---- Construction d'une page ----
   const melange = (t) => { for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; };
-  const formes = () => (cas === "min" ? [l] : cas === "maj" ? [L] : [L, l]);
+  const formes = () => (cas === "min" ? [l] : cas === "maj" ? [L] : [l, L, l, l, l]);   // une seule majuscule, le reste en minuscules (Julie, 31 déc.)
   let lettres = [];   // { c, cible, fait, el, x, y, fs }
   let phase = null;   // null | { type: "encercler", lettre } | "fini"
   let pagesReussies = 0;
 
   function autres(n) {
-    const veutMaj = () => (cas === "maj" ? true : cas === "min" ? false : Math.random() < 0.5);
+    const veutMaj = () => (cas === "maj" ? true : cas === "min" ? false : Math.random() < 0.25);
     const res = [];
     let semblables = melange(((PAREILLES[l] || "") + (PAREILLES[L] || "")).split("")
       .filter((c) => c.toLowerCase() !== l && c !== "é" && (cas === "deux" || (cas === "maj") === (c === c.toUpperCase()))));
+    const estMaj = (c) => c !== c.toLowerCase();
+    // « a et A » : au moins deux tiers de minuscules, on en voit bien plus dans les textes (Julie, 31 déc.).
+    const maxMaj = cas === "deux" ? Math.floor(n / 3) : n;
     while (res.length < n) {
       let c;
       if (semblables.length && res.length < Math.ceil(n / 2)) c = semblables.pop();
@@ -108,7 +115,7 @@
         if (c === l) continue;
         if (veutMaj()) c = c.toUpperCase();
       }
-      if (res.filter((x) => x === c).length >= 2) continue;
+      if (res.filter((x) => x === c).length >= 2 || (estMaj(c) && res.filter(estMaj).length >= maxMaj)) continue;
       res.push(c);
     }
     return res;
@@ -206,7 +213,7 @@
       v.el.remove();
       // La lettre prise en haut est utilisée : sa case disparaît (on voit combien il en reste).
       v.src.classList.remove("en-main"); v.src.classList.add("trouve");
-      setTimeout(() => v.src.classList.add("parti"), 500);
+      setTimeout(() => v.src.classList.add("parti"), 250);
       reussiGlisser(proche);
       return;
     }
@@ -346,19 +353,20 @@
     verifierFin();
   }
 
-  // Une lettre de moins à trouver : son jeton en haut grossit en rouge puis disparaît.
-  // « Encercler seulement » : un rond du haut se remplit en rouge avec la lettre trouvée.
+  // Une lettre de moins à trouver : son jeton en haut s'efface doucement.
+  // « Encercler seulement » : un rond du haut devient une étoile. Pas la lettre trouvée : les enfants
+  // croyaient que c'était celle qu'il fallait chercher ensuite (Julie, 31 déc.).
   function enleverJeton(c) {
     const j = reste.querySelector(".jv-pastille:not(.pleine)");
     if (!j) return;
-    j.textContent = c; j.classList.add("pleine");
+    j.textContent = "⭐"; j.classList.add("pleine");
   }
 
   // ---- L'enfant ne fait rien depuis un moment : on montre les lettres à trouver ----
   let minuterieAttente = 0, attentes = 0, echecs = 0;
-  function attendre() {
+  function attendre(plus) {
     clearTimeout(minuterieAttente);
-    minuterieAttente = setTimeout(reveiller, niveau <= 4 ? 8000 : 12000);
+    minuterieAttente = setTimeout(reveiller, (niveau <= 4 ? 8000 : 12000) + (plus || 0));
   }
   function reveiller() {
     if (phase === "fini") return;
@@ -373,8 +381,8 @@
     if (!phase && N.glisser) reste.querySelectorAll(".jv-prendre:not(.trouve)").forEach((j) => { j.classList.remove("attire"); void j.offsetWidth; j.classList.add("attire"); });
     const a = phase && phase.type === "encercler" ? [phase.lettre] : lettres.filter((x) => x.cible && !x.fait);
     a.forEach((x) => { x.el.classList.remove("clignote"); void x.el.offsetWidth; x.el.classList.add("clignote"); });
-    setTimeout(() => a.forEach((x) => x.el.classList.remove("clignote")), 2100);
-    attendre();
+    setTimeout(() => a.forEach((x) => x.el.classList.remove("clignote")), 6100);
+    attendre(6000);
   }
   addEventListener("pointerdown", () => { attentes = 0; attendre(); }, true);
 
