@@ -137,7 +137,8 @@
     g = el('g', {}, el('g', { 'clip-path': 'url(#' + id + ')' }, g));
     g.setAttribute('transform', 'translate(' + bas[0] + ' ' + bas[1] + ') rotate(' + Math.atan2(haut[1] - bas[1], haut[0] - bas[0]) * 180 / Math.PI + ')');
     // jusqu'au bas du trait (Julie, 1er janv.) : elle peut empiler sur l'autre trait ; contour blanc pour rester visible sur le noir
-    var y0 = e.cote * (EPAIS / 2 + m / 2 + 8), y1 = y0 + e.cote * L, deb = -20, d = 'M' + deb + ' ' + y0 + 'H' + n + 'M' + deb + ' ' + y1 + 'H' + n;
+    var y0 = e.cote * m / 2,      // empilée sur la moitié de la largeur de son trait (Julie, 1er janv., 14 h)
+       y1 = y0 + e.cote * L, deb = -20, d = 'M' + deb + ' ' + y0 + 'H' + n + 'M' + deb + ' ' + y1 + 'H' + n;
     for (var x = deb + 60, nb = Math.round((n - x - 60) / 110), i = 0; i <= nb; i++) d += 'M' + (x + i * (n - x - 60) / nb) + ' ' + y0 + 'V' + y1;
     el('path', { d: d, fill: 'none', stroke: '#fff', 'stroke-width': m + 10, 'stroke-linecap': 'round' }, g);
     el('path', { d: d, fill: 'none', stroke: '#555', 'stroke-width': m, 'stroke-linecap': 'round' }, g);
