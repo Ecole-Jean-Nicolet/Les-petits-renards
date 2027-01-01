@@ -94,6 +94,7 @@
     var A = t.pts[0], B = t.pts[t.pts.length - 1];
     if (s.i === 'voiture') {               // le devant de la voiture touche le début du trait, sans se cacher derrière
       s.x = A[0] - EPAIS / 2 + 12 - 0.957 * s.w;
+      if (M === 'e') s.y = A[1] - 0.72 * s.h;      // e : milieu de la voiture vis-à-vis du trait (Julie, 1er janv.)
     } else if (/^fille/.test(type(s.i))) {
       // Assise juste au-dessus du trait : la ligne fesses-talon suit exactement le bord du trait.
       var haut = A[1] < B[1] ? A : B, bas = haut === A ? B : A, n = Math.hypot(bas[0] - haut[0], bas[1] - haut[1]);
@@ -129,6 +130,11 @@
   function echelle(e, g) {
     var P = e.t.pts, A = P[0], B = P[P.length - 1], bas = A[1] > B[1] ? A : B, haut = bas === A ? B : A;
     var n = Math.hypot(haut[0] - bas[0], haut[1] - bas[1]), L = 125, m = 22;
+    // on efface le bout qui dépasserait de l'autre côté de la glissade (Julie, 1er janv.)
+    var a = e.avant.pts, h = a[0], f = a[a.length - 1], k = Math.hypot(f[0] - h[0], f[1] - h[1]), u = [(f[0] - h[0]) / k, (f[1] - h[1]) / k], o = [-u[1] * EPAIS / 2, u[0] * EPAIS / 2];
+    var q = function (l, c) { return (h[0] + u[0] * l + o[0] * c) + ' ' + (h[1] + u[1] * l + o[1] * c); }, id = 'coupe' + (++numero);
+    el('path', { d: 'M' + q(-3000, 1) + 'L' + q(4000, 1) + 'L' + q(4000, -60) + 'L' + q(-3000, -60) + 'Z' }, el('clipPath', { id: id }, g));
+    g = el('g', {}, el('g', { 'clip-path': 'url(#' + id + ')' }, g));
     g.setAttribute('transform', 'translate(' + bas[0] + ' ' + bas[1] + ') rotate(' + Math.atan2(haut[1] - bas[1], haut[0] - bas[0]) * 180 / Math.PI + ')');
     // jusqu'au bas du trait (Julie, 1er janv.) : elle peut empiler sur l'autre trait ; contour blanc pour rester visible sur le noir
     var y0 = e.cote * (EPAIS / 2 + m / 2 + 8), y1 = y0 + e.cote * L, deb = -20, d = 'M' + deb + ' ' + y0 + 'H' + n + 'M' + deb + ' ' + y1 + 'H' + n;
