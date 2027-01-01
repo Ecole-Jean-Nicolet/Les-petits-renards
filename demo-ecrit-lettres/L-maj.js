@@ -1,5 +1,5 @@
 // Démo « J'écris » : L majuscule, forme et ordre pris dans la vidéo lettres/L/L majuscule.mp4.
-// La goutte trace la tige ; sans lever, la voiture fait la barre du bas.
+// La goutte trace la tige ; on lève le crayon, la voiture fait la barre du bas.
 // Chemins = ligne du milieu du trait dans la vidéo (pixels vidéo 1052x1744, trait 49 px), calculés par
 // code/outils/demo-ecrit/lettres_k_z.py. Symboles = SMART Notebook de Julie (page des majuscules).
 (function () {
@@ -18,7 +18,7 @@
       { nom: "la goutte de pluie", couleur: '#0001f2', symboles: ['nuage'], cavalier: 'goutte', duree: 1.8,
         chemin: T1, ronds: [true, true] },
       { nom: "la voiture", couleur: '#ea3323', symboles: ['voiture'], cavalier: 'voiture', duree: 1.2,
-        chemin: T2, ronds: [true, true], sansLever: true }
+        chemin: T2, ronds: [true, true] }   // crayon levé (Julie, 1er janv.)
     ]
   });
 })();

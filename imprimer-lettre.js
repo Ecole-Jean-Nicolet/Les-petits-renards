@@ -274,12 +274,54 @@
       if ($('titre').textContent.charAt(0) !== M) return;     // on a déjà changé de lettre
       var svg = feuille(L);
       $('feuille').replaceChildren(svg);
+      encre = el('g', { 'class': 'encre', fill: 'none', stroke: '#1f3fb5', 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg); outils();
       // on imprime seulement quand toutes les images sont là (sinon des symboles manqueraient)
       var liens = Array.from(new Set(Array.from(svg.querySelectorAll('image'), function (i) { return i.getAttribute('href'); })));
       Promise.all(liens.map(function (u) { var i = new Image(); i.src = u; return i.decode().catch(function () {}); }))
         .then(function () { if (svg.isConnected) $('imprimer').disabled = false; });
     });
   }
+  // ---- Écrire directement sur la feuille, au doigt ou au crayon (Julie, 1er janv. 2027) ----
+  // Le bouton « Écrire dessus » l'allume ; deux doigts = faire défiler. L'encre reste à l'écran, elle ne s'imprime pas.
+  var encre = null, ecriture = false, enCours = null, actif = null, stylet = -1e9, doigts = {}, defile = null;
+  function outils() {
+    var F = $('feuille'), vide = !encre || !encre.children.length;
+    F.classList.toggle('ecriture', ecriture); $('ecrire').setAttribute('aria-pressed', ecriture);
+    $('annuler').hidden = $('effacer').hidden = !ecriture && vide; $('annuler').disabled = $('effacer').disabled = vide;
+  }
+  function lieu(e) { var p = encre.getScreenCTM().inverse(); return (e.clientX * p.a + p.e).toFixed(1) + ' ' + (e.clientY * p.d + p.f).toFixed(1); }
+  function milieu() { var k = Object.keys(doigts); return k.reduce(function (s, i) { return s + doigts[i]; }, 0) / k.length; }
+  function poser(e) {
+    if (!ecriture || !encre || e.button > 0) return;
+    e.preventDefault();
+    if (e.pointerType === 'pen') { stylet = e.timeStamp; if (enCours && enCours.doigt) { enCours.remove(); enCours = null; } doigts = {}; defile = null; }
+    if (e.pointerType === 'touch') {
+      if (e.timeStamp - stylet < 5000) return;                            // la paume posée pendant qu'on écrit au stylet
+      doigts[e.pointerId] = e.clientY;
+      if (Object.keys(doigts).length > 1) { if (enCours) { enCours.remove(); enCours = null; } defile = milieu(); return; }
+    }
+    if (enCours) return;
+    try { $('feuille').setPointerCapture(e.pointerId); } catch (x) { /* pointeur déjà relâché */ }
+    actif = e.pointerId; var q = lieu(e);
+    enCours = el('path', { d: 'M' + q + 'L' + q }, encre); enCours.doigt = e.pointerType === 'touch';
+  }
+  function bouger(e) {
+    if (doigts[e.pointerId] !== undefined) doigts[e.pointerId] = e.clientY;
+    if (defile !== null) { var m = milieu(); window.scrollBy(0, defile - m); defile = m; return; }
+    if (!enCours || e.pointerId !== actif) return;
+    e.preventDefault(); if (e.pointerType === 'pen') stylet = e.timeStamp;
+    enCours.setAttribute('d', enCours.getAttribute('d') + 'L' + lieu(e));
+  }
+  function lever(e) {
+    delete doigts[e.pointerId]; if (Object.keys(doigts).length < 2) defile = null;
+    if (e.pointerId === actif) { enCours = null; actif = null; outils(); }
+  }
+  function rien(e) { if (ecriture) e.preventDefault(); }
+  [['pointerdown', poser], ['pointermove', bouger], ['pointerup', lever], ['pointercancel', lever], ['touchstart', rien], ['touchmove', rien]]
+    .forEach(function (v) { $('feuille').addEventListener(v[0], v[1], { passive: false }); });
+  $('ecrire').onclick = function () { ecriture = !ecriture; outils(); };
+  $('annuler').onclick = function () { if (encre && encre.lastChild) encre.lastChild.remove(); outils(); };
+  $('effacer').onclick = function () { if (encre) encre.replaceChildren(); outils(); };
   $('imprimer').onclick = function () { window.print(); };
   window.addEventListener('hashchange', montrer);
   montrer();

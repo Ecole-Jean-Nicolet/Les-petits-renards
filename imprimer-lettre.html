@@ -16,6 +16,11 @@ main { max-width: 760px; margin: 0 auto; }
 h1 { font-weight: normal; font-size: clamp(1.6rem, 5vw, 2.4rem); margin: 0; }
 #imprimer, .bouton { font: inherit; font-size: 1.5rem; padding: 8px 24px; border-radius: 999px; border: 2px solid #5a4030; background: #3b2a20; color: #fff; cursor: pointer; }
 #imprimer:disabled { opacity: .5; }
+.outils { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+.outils button { font: inherit; font-size: 1.3rem; padding: 6px 20px; border-radius: 999px; border: 2px solid #ddd; background: #333; color: #fff; cursor: pointer; }
+.outils button[aria-pressed="true"] { background: #2b8a3e; border-color: #2b8a3e; }
+.outils button:disabled { opacity: .45; }
+#feuille.ecriture { touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #feuille { background: #fff; border-radius: 8px; padding: 5%; }
 #feuille > svg { display: block; width: 100%; height: auto; }
 .autres { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 18px; }
@@ -28,7 +33,7 @@ h2 { font-weight: normal; font-size: 1.5rem; text-align: center; margin: 26px 0 
 @media print {
   html, body { background: #fff; padding: 0; }
   main { max-width: none; }
-  .ecran-seulement, main ~ * { display: none !important; }
+  .ecran-seulement, .encre, main ~ * { display: none !important; }
   #feuille { padding: 0; border-radius: 0; break-inside: avoid; }
 }
 </style>
@@ -38,6 +43,7 @@ h2 { font-weight: normal; font-size: 1.5rem; text-align: center; margin: 26px 0 
   <div class="ecran-seulement">
     <a id="retour" class="retour" href="index.html#lettres">← Retour à la lettre</a>
     <div class="barre"><h1 id="titre"></h1><button id="imprimer" disabled>🖨️ Imprimer</button></div>
+    <div class="outils"><button id="ecrire" aria-pressed="false">✏️ Écrire dessus</button><button id="annuler" hidden>↶ Annuler</button><button id="effacer" hidden>Effacer tout</button></div>
   </div>
   <div id="feuille"></div>
   <div class="ecran-seulement">
@@ -51,9 +57,9 @@ h2 { font-weight: normal; font-size: 1.5rem; text-align: center; margin: 26px 0 
     </div>
   </div>
 </main>
-<script src="prenom/lettres.js?v=5b5188d3"></script>
-<script src="imprimer-symboles.js?v=460daec0"></script>
-<script src="imprimer-lettre.js?v=f187a7e2"></script>
+<script src="prenom/lettres.js?v=b671a89f"></script>
+<script src="imprimer-symboles.js?v=fe22ac99"></script>
+<script src="imprimer-lettre.js?v=43ae9fe7"></script>
 <script src="signaler-lien.js?v=0e440cd6"></script>
 </body>
 </html>

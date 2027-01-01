@@ -1,7 +1,7 @@
 // Démo « J'écris » : B majuscule (touc puis 2 chlac), forme et ordre pris dans la vidéo lettres/B/B majuscule.mp4.
 // Tracé de la vidéo : 1) la goutte de pluie trace toute la tige de haut en bas ;
 // 2) on lève le crayon, on repart du haut de la tige : le casque du haut fait sa bedaine jusqu'au milieu de la tige ;
-// 3) sans lever le crayon, le casque du bas fait sa bedaine jusqu'en bas de la tige.
+// 3) crayon levé, le casque du bas fait sa bedaine jusqu'en bas de la tige.
 // Chemins = ligne du milieu du trait dans la vidéo (pixels vidéo 1052x1744, trait 49 px).
 // Symboles = B du SMART Notebook de Julie (page des majuscules) : nuage et 2 casques (tournés comme dans le Notebook).
 (function () {
@@ -26,9 +26,9 @@
       // le crayon se lève : la bedaine du haut repart du haut de la tige (bout rond caché dans la tige)
       { nom: 'le casque du haut', couleur: '#6b37c0', symboles: ['casqueHaut'], cavalier: 'crayon', duree: 2.4,
         chemin: HAUT, ronds: [true, false] },
-      // sans lever le crayon : la bedaine du bas part du milieu de la tige (coupe droite)
+      // crayon levé : la bedaine du bas part du milieu de la tige (coupe droite)
       { nom: 'le casque du bas', couleur: '#6b37c0', symboles: ['casqueBas'], cavalier: 'crayon', duree: 2.6,
-        chemin: BAS, ronds: [false, true], sansLever: true }
+        chemin: BAS, ronds: [false, true] }   // crayon levé (Julie, 1er janv.)
     ]
   });
 })();

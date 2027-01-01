@@ -25,7 +25,7 @@
       { nom: 'la glissade', couleur: '#015502', symboles: ['fillette2'], cavalier: 'fillette2', duree: 1.6,
         chemin: T2, ronds: [true, true] },
       { nom: 'la voiture', couleur: '#ea3323', symboles: ['voiture'], cavalier: 'voiture', duree: 1.8,
-        chemin: T3, ronds: [true, true] }
+        chemin: T3, ronds: [true, true], derriere: 1 }   // disparaît derrière la 2e glissade (trait n° 1)
     ]
   });
 })();
