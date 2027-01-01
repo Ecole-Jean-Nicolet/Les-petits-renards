@@ -121,7 +121,7 @@
     const rang = (icone, nom, t1, t2, t3, t4, t5) =>
       '<div class="rangee rangee-' + icone + (t3 ? " deux-lignes" : "") + (t5 ? " trois-lignes" : "") + '"><div class="tuile icone"><img src="lettres-img/icone-' + icone + '.png" alt=""><span>' + nom + "</span></div>" + t1 + t2 + (t3 || "") + (t4 || "") + (t5 || "") + "</div>";
     const trace = (maj) => (maj && x.sansMajuscule) ? tuile(vide("—"), "disabled", "inactive") :
-      tuile('<img src="lettres-img/symboles/' + (maj ? "maj-" : "min-") + x.l + '.png?v=3112" alt="' + (maj ? M : x.l) + ' avec ses symboles"><span class="mini-jouer">▶</span>',
+      tuile('<img src="lettres-img/symboles/' + (maj ? "maj-" : "min-") + x.l + '.png?v=0101" alt="' + (maj ? M : x.l) + ' avec ses symboles"><span class="mini-jouer">▶</span>',
         'data-trace="' + (maj ? "maj" : "min") + '"', "symboles");
     // Liens vers les outils en préparation (jeu « Je le vois », démonstration de « J'écris ») : « à venir » tant qu'ils n'existent pas.
     const outil = (nom, contenu, cls) => (window.OUTILS && OUTILS[nom]) ?

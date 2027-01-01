@@ -105,9 +105,10 @@
       var bord = EPAIS / 2 + 4, d = (FILLE[M] || 0) + 30;               // distance des fesses au bout du trait
       s.fille = { p: [haut[0] + u[0] * d + N[0] * bord, haut[1] + u[1] * d + N[1] * bord], r: tourne * 180 / Math.PI, k: k, f: f, a: a };
     } else if (type(s.i) === 'echelle') {
-      s.echelle = { t: t, cote: -1, avant: avant }; s.b = 1;              // toujours à l'intérieur (Julie, 29 déc.), derrière la fillette et les traits
-    } else if (s.i === 'ver') s.ver = { t: t, debut: { j: 60, g: 1010, y: 900 }[M] || 60, tete: { g: 45, y: 80 }[M] || 130, dehors: /^j$/i.test(M) };   // j, J : ver à l'extérieur (Julie, 30 déc.)
-     //   // g, y : le ver commence sous le rond de la lettre
+      s.echelle = { t: t, cote: -1, avant: avant }; s.dessus = 1;         // à l'intérieur (29 déc.), jusqu'en bas, par-dessus l'autre trait (1er janv.), derrière la fillette
+    } else if (s.i === 'ver') s.ver = { t: t, debut: /^[gy]$/.test(M) ? 10 : 60, tete: { g: 45, y: 80 }[M] || 130, dehors: /^[jgy]$/i.test(M) };   // ver à l'extérieur (Julie : j, J le 30 déc. ; g, y le 1er janv., à partir d'en haut complètement)
+    else if (M === 'p' && s.i === 'casque') { s.y += 0.06 * s.h; s.h *= 0.94; s.w *= 0.94; }      // p : le casque ne dépasse plus du trait
+    else if (M === 'p' && s.i === 'fusee') s.x = (A[1] > B[1] ? A : B)[0] - s.w / 2;      // p : fusée juste sous la tige (Julie, 1er janv.)
   }
   var FILLE = { R: 230 };                  // R : un peu plus bas, pour moins cacher le casque
   function dessiner(s, g, o) {
@@ -129,12 +130,10 @@
     var P = e.t.pts, A = P[0], B = P[P.length - 1], bas = A[1] > B[1] ? A : B, haut = bas === A ? B : A;
     var n = Math.hypot(haut[0] - bas[0], haut[1] - bas[1]), L = 125, m = 22;
     g.setAttribute('transform', 'translate(' + bas[0] + ' ' + bas[1] + ') rotate(' + Math.atan2(haut[1] - bas[1], haut[0] - bas[0]) * 180 / Math.PI + ')');
-    // elle commence là où elle entre dans le creux de la lettre : rien ne dépasse de l'autre côté
-    var a = e.avant.pts, q = a[0][1] < a[a.length - 1][1] ? a[0] : a[a.length - 1];
-    var w = Math.atan2(haut[1] - bas[1], haut[0] - bas[0]) - Math.atan2(q[1] - bas[1], q[0] - bas[0]);
-    var deb = (EPAIS / 2 + m + 8 + L) * Math.cos(w) / Math.sin(w) + 10;
-    var y0 = e.cote * (EPAIS / 2 + m / 2 + 8), y1 = y0 + e.cote * L, d = 'M' + deb + ' ' + y0 + 'H' + n + 'M' + deb + ' ' + y1 + 'H' + n;
+    // jusqu'au bas du trait (Julie, 1er janv.) : elle peut empiler sur l'autre trait ; contour blanc pour rester visible sur le noir
+    var y0 = e.cote * (EPAIS / 2 + m / 2 + 8), y1 = y0 + e.cote * L, deb = -20, d = 'M' + deb + ' ' + y0 + 'H' + n + 'M' + deb + ' ' + y1 + 'H' + n;
     for (var x = deb + 60, nb = Math.round((n - x - 60) / 110), i = 0; i <= nb; i++) d += 'M' + (x + i * (n - x - 60) / nb) + ' ' + y0 + 'V' + y1;
+    el('path', { d: d, fill: 'none', stroke: '#fff', 'stroke-width': m + 10, 'stroke-linecap': 'round' }, g);
     el('path', { d: d, fill: 'none', stroke: '#555', 'stroke-width': m, 'stroke-linecap': 'round' }, g);
   }
   // Ver de l'affiche « Le ver de terre » : couché le long de la courbe (dedans, ou dehors pour le j), collé au trait, la tête au bout.
@@ -181,9 +180,10 @@
   // La LETTRE est centrée dans la case (Julie, 29 déc.) ; les symboles peuvent dépasser par-dessus le cadre.
   // traits : [couleur ou null pour chaque trait] ; symboles : [opacité ou 0 pour chaque trait]
   function lettre(L, parent, x, y, w, h, traits, symboles) {
+    parent = el('g', {}, parent);
     var b = L.boite, k = Math.min(0.57 * h / b[3], 0.58 * w / b[2]);
     var svg = el('g', { transform: 'translate(' + (x + w / 2) + ' ' + (y + h / 2) + ') scale(' + k + ') translate(' + -(b[0] + b[2] / 2) + ' ' + -(b[1] + b[3] / 2) + ')' }, parent);
-    var fond = el('g', {}, svg), milieu = el('g', {}, svg), devant = el('g', {}, svg);
+    var fond = el('g', {}, svg), milieu = el('g', {}, svg), echelles = el('g', {}, svg), devant = el('g', {}, svg);
     var ordre = L.traits.map(function (t, i) { return i; });
     // les traits pâles d'abord, le trait foncé par-dessus
     ordre.sort(function (a, b) { return (traits[a] === NOIR) - (traits[b] === NOIR) || a - b; });
@@ -191,7 +191,7 @@
     L.tous.forEach(function (s) {                                        // même ordre de dessin que « Mon prénom »
       var i = L.traits.findIndex(function (t) { return t.sy.indexOf(s) >= 0; });
       if (i < 0 || !symboles[i]) return;
-      var hote = s.b ? fond : devant;
+      var hote = s.dessus ? echelles : s.b ? fond : devant;
       if (s.gauche !== undefined) {
         var id = 'coupe' + (++numero);
         el('rect', { x: s.gauche, y: -4000, width: 5000, height: 8000 }, el('clipPath', { id: id }, hote));
@@ -202,6 +202,7 @@
     L.traits.forEach(function (t, i) {
       if (t.point && symboles[i]) el('circle', { cx: t.point[0], cy: t.point[1], r: 85, fill: '#808080', opacity: symboles[i] }, devant);
     });
+    return parent;
   }
   function cadre(g, x, y, w, h) { el('rect', { x: x, y: y, width: w, height: h, fill: '#fff', stroke: '#000', 'stroke-width': 2.5 }, g); }
 
@@ -210,7 +211,7 @@
     var n = L.traits.length, tous = function (v) { return L.traits.map(function () { return v; }); };
     // En-tête
     el('image', { href: 'lettres-img/icone-ecrit.png', x: 20, y: 0, width: 130, height: 130 }, svg);
-    lettre(L, svg, 190, 0, 140, 140, tous(NOIR), tous(1));
+    var tete = lettre(L, svg, 190, 0, 140, 140, tous(NOIR), tous(1));
     // Bande des étapes
     var hb = 200, yb = 142, nb = n + 1, ec = 18, wc = Math.min(158, (LARGEUR - ec * (nb + 1)) / nb), hc = hb - 36;
     el('rect', { x: 0, y: yb, width: LARGEUR, height: hb, rx: 6, fill: '#000' }, svg);
@@ -230,6 +231,13 @@
     });
     var p = 98, hp = 126, e6 = (LARGEUR - 6 * p) / 7;
     for (var i = 0; i < 6; i++) cadre(svg, e6 + i * (p + e6), 806, p, hp);
+    // en-tête : rien de coupé en haut de la page ni caché par la bande noire (Julie, 1er janv. : dauphin du u)
+    svg.style.cssText = 'position:absolute;visibility:hidden'; document.body.appendChild(svg);
+    var bt = tete.getBBox(); svg.remove(); svg.removeAttribute('style');
+    if (bt.y < 2 || bt.y + bt.height > 138) {
+      var kt = Math.min(1, 134 / bt.height), yt = kt < 1 ? 3 - bt.y * kt : bt.y < 2 ? 3 - bt.y : 137 - bt.y - bt.height;
+      tete.setAttribute('transform', 'translate(' + 260 * (1 - kt) + ' ' + yt + ') scale(' + kt + ')');
+    }
     return svg;
   }
 

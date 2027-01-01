@@ -3,9 +3,10 @@
 // fait le tour par le haut et la gauche et finit en bas à droite. Chemins = ligne du milieu du trait (pixels vidéo).
 // Symboles = SMART Notebook de Julie (page des minuscules). Le chapeau n'est pas un symbole du e : c'est
 // seulement lui qui glisse sur la caverne, comme dans la vidéo.
+// 1er janv. 2027 (Julie) : la barre va jusqu'au bord droit ; la caverne part du bout de la barre et monte, sans tourner sur la barre.
 (function () {
-  var E_BARRE = [[319, 999], [380, 999], [440, 999], [500, 999], [560, 999], [612, 999]];
-  var E_CAVERNE = [[612, 999], [656, 980], [686, 944], [704, 901], [713, 855], [711, 809], [698, 764], [673, 725], [639, 692], [597, 672], [551, 668], [505, 675], [462, 694], [426, 723], [395, 758], [369, 797], [349, 839], [334, 884], [324, 929], [320, 976], [319, 1023], [322, 1069], [332, 1115], [350, 1158], [376, 1197], [408, 1230], [447, 1257], [489, 1277], [535, 1287], [581, 1288], [627, 1280], [669, 1259], [704, 1228], [734, 1192]];
+  var E_BARRE = [[319, 999], [398, 999], [477, 999], [555, 999], [634, 999], [713, 999]];
+  var E_CAVERNE = [[713, 999], [714, 951], [715, 903], [715, 855], [711, 809], [698, 764], [673, 725], [639, 692], [597, 672], [551, 668], [505, 675], [462, 694], [426, 723], [395, 758], [369, 797], [349, 839], [334, 884], [324, 929], [320, 976], [319, 1023], [322, 1069], [332, 1115], [350, 1158], [376, 1197], [408, 1230], [447, 1257], [489, 1277], [535, 1287], [581, 1288], [627, 1280], [669, 1259], [704, 1228], [734, 1192]];
   DEMO_LETTRE('e', {
     nom: 'e minuscule',
     video: true, epaisseur: 49,
@@ -18,9 +19,9 @@
     },
     traits: [
       { nom: 'la voiture', couleur: '#ea3323', symboles: ['voiture'], cavalier: 'voiture', duree: 1.6,
-        chemin: E_BARRE, apres: E_CAVERNE[1], ronds: [true, false] },
+        chemin: E_BARRE, ronds: [true, true] },
       { nom: 'la caverne', couleur: '#6e828c', symboles: ['ourson'], cavalier: 'chapeau', duree: 2.8,
-        chemin: E_CAVERNE, avant: E_BARRE[E_BARRE.length - 2], ronds: [false, true], sansLever: true }
+        chemin: E_CAVERNE, ronds: [true, true], sansLever: true }
     ]
   });
 })();

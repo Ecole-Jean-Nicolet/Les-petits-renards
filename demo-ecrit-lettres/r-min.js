@@ -2,9 +2,10 @@
 // La goutte trace la tige ; sans lever, la sauterelle remonte la tige et fait le petit pont jusqu'à la feuille.
 // Chemins = ligne du milieu du trait dans la vidéo (pixels vidéo 1052x1744, trait 49 px), calculés par
 // code/outils/demo-ecrit/lettres_k_z.py. Symboles = SMART Notebook de Julie (page des minuscules).
+// 1er janv. 2027 (Julie, « les traits du m sont vraiment pas lisses ») : tige bien droite et pont en demi-ellipse, sans bosse.
 (function () {
   var T1 = [[307, 677], [307, 739], [307, 801], [307, 863], [307, 925], [307, 987], [307, 1049], [307, 1111], [307, 1173], [307, 1235], [307, 1297]];
-  var T2 = [[307, 1297], [307, 1259], [307, 1221], [307, 1183], [307, 1145], [307, 1107], [307, 1069], [307, 1030], [307, 992], [307, 954], [307, 916], [307, 878], [308, 840], [313, 802], [330, 772], [360, 750], [387, 723], [418, 701], [453, 685], [490, 679], [528, 681], [564, 692], [597, 712], [624, 739], [643, 772], [653, 808], [657, 846]];
+  var T2 = [[307, 1297], [307, 1222], [307, 1147], [307, 1072], [307, 996], [307, 921], [307.0, 846.0], [313.0, 802.8], [330.4, 762.5], [358.3, 727.9], [394.5, 701.4], [436.7, 684.7], [482.0, 679.0], [527.3, 684.7], [569.5, 701.4], [605.7, 727.9], [633.6, 762.5], [651.0, 802.8], [657.0, 846.0]];
   DEMO_LETTRE('r', {
     nom: 'r minuscule',
     video: true, epaisseur: 49,
