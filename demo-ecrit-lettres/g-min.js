@@ -18,7 +18,7 @@
       chapeau: { src: 'demo-ecrit-img/g-min-chapeau.png', x: 686.8,  y: 43.43, w: 22.5,  h: 17.25 },
       ourson:  { src: 'demo-ecrit-img/g-min-ourson.png',  x: 665.21, y: 75.64, w: 24.25, h: 21.75 },
       fusee:   { src: 'demo-ecrit-img/g-min-fusee.png',   x: 690.36, y: 83.52, w: 10.75, h: 34.25 },
-      ver:     { src: 'demo-ecrit-img/g-min-ver.png', x: 653.76, y: 50.20, w: 51.40, h: 82.70, dessous: true }   // derrière la lettre, comme dans le Notebook
+      ver:     { src: 'demo-ecrit-img/g-min-ver.png', x: 653.76, y: 50.20, w: 51.40, h: 82.70, dessous: true, tete: 45, debut: 0 }   // derrière la lettre, comme dans le Notebook
     },
     traits: [
       { nom: 'la caverne', couleur: '#6e828c', symboles: ['chapeau', 'ourson'], cavalier: 'chapeau', duree: 2.6,

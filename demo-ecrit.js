@@ -267,6 +267,35 @@
     }
     return { el: el('circle', { r: 2.6, fill: NOUVEAU, stroke: '#fff', 'stroke-width': 0.8 }, svg), point: true };
   }
+  // Ver de terre vivant (g, j, y, J) : sa tête descend au bout du trait et son corps s'allonge derrière elle, à l'extérieur
+  // de la lettre, comme dans les vidéos (Julie, 1er janv., 20 h). Mêmes mesures que l'image du ver : code/outils/demo-ecrit/ver_dehors.js.
+  function verVivant(L, t, p, hote) {
+    var s = L.symboles.ver, k = 0.43, R = 68 * k, off = -(30 + R), n = 240, len = p.getTotalLength(), P = [], i;
+    var g = el('g', { transform: 'translate(' + L.origine.join(' ') + ') scale(' + L.echelle + ')' }, hote);
+    for (i = 0; i <= n; i++) { var q = p.getPointAtLength(len * i / n); P.push([(q.x - L.origine[0]) / L.echelle, (q.y - L.origine[1]) / L.echelle]); }
+    function N(i) { var a = P[Math.max(0, i - 6)], c = P[Math.min(n, i + 6)], h = Math.hypot(c[0] - a[0], c[1] - a[1]); return [-(c[1] - a[1]) / h, (c[0] - a[0]) / h, (c[0] - a[0]) / h, (c[1] - a[1]) / h]; }
+    var C = P.map(function (q, i) { var m = N(i); return [q[0] + m[0] * off, q[1] + m[1] * off]; }), n0 = 0;
+    while (P[n0][1] < P[0][1] + (s.debut || 0)) n0++;
+    var corps = el('path', { fill: 'none', stroke: '#8f8f8f', 'stroke-width': 2 * R, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g), anneaux = [], dist = 0;
+    for (i = n0 + 1; i < n - 4; i++) {
+      dist += Math.hypot(C[i][0] - C[i - 1][0], C[i][1] - C[i - 1][1]);
+      if (dist < 82 * k) continue;
+      dist = 0; var m = N(i), c = C[i];
+      var a = el('path', { d: 'M' + [c[0] + m[0] * R, c[1] + m[1] * R] + 'Q' + [c[0] - m[2] * 22 * k, c[1] - m[3] * 22 * k] + ' ' + [c[0] - m[0] * R, c[1] - m[1] * R], fill: 'none', stroke: '#fff', 'stroke-width': 11 * k }, g);
+      anneaux.push([i, a]);
+    }
+    var tete = el('g', {}, g);
+    [-1, 1].forEach(function (c) { el('circle', { cx: c * 30 * k, cy: -8 * k, r: 27 * k, fill: '#fff' }, tete); el('circle', { cx: (c * 30 + 5) * k, cy: -2 * k, r: 13 * k, fill: '#111' }, tete); });
+    el('path', { d: 'M' + -32 * k + ' ' + 40 * k + 'q' + 32 * k + ' ' + 34 * k + ' ' + 64 * k + ' 0', fill: 'none', stroke: '#fff', 'stroke-width': 13 * k, 'stroke-linecap': 'round' }, tete);
+    function ver(e) {
+      var b = Math.max(n0 + 8, Math.round(e * n)), T = N(b), d = s.tete * k, B = [C[b][0] + T[2] * d, C[b][1] + T[3] * d];
+      corps.setAttribute('d', 'M' + C.slice(n0, b + 1).concat([B]).map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'));
+      anneaux.forEach(function (x) { x[1].setAttribute('visibility', x[0] < b - 4 ? 'visible' : 'hidden'); });
+      tete.setAttribute('transform', 'translate(' + B[0].toFixed(1) + ' ' + B[1].toFixed(1) + ')');
+    }
+    ver(0);
+    return { el: g, ver: ver };
+  }
   function crayonDe(L, svg) {
     if (!svg._crayon) svg._crayon = cavalier(L, 'crayon', svg);
     svg.appendChild(svg._crayon.el);                     // toujours par-dessus
@@ -292,8 +321,10 @@
     p.removeAttribute('visibility');
     var ronds = p._ronds || [null, null];
     // en bas, le faux crayon reste visible tout le temps (Julie, 21 déc.) : on garde le même d'un trait à l'autre
-    var c = crayon ? crayonDe(L, v.svg) : cavalier(L, t.cavalier, t.derriere === undefined ? v.svg : derriere(L, t, v.svg));
+    var c = crayon ? crayonDe(L, v.svg) : v.ver || cavalier(L, t.cavalier, t.derriere === undefined ? v.svg : derriere(L, t, v.svg));
     var t0 = null, d = t.duree * 1000, leve = false;
+    // La voiture roule DEVANT son trait : il se trace derrière elle et elle s'arrête une fois le trait fini (Julie, 1er janv., 20 h)
+    var auto = !crayon && /^voiture/.test(t.cavalier) ? L.symboles[t.cavalier] : null, long = auto ? auto.w * 0.93 : 0;
     var vis = partieVisible(L, t, p), s0 = vis[0], s1 = vis[1];
     var depart = p.getPointAtLength(s0);
     // le nuage du trait (ex. 2e nuage du H), sinon « nuage »
@@ -313,13 +344,22 @@
       requestAnimationFrame(grossir);
     } else if (crayon && c.pos && ((leve = !t.sansLever && L.traits.indexOf(t) > 0) || Math.hypot(c.pos[0] - depart.x, c.pos[1] - depart.y) > 0.5)) {
       // le crayon se déplace jusqu'au départ du trait ; quand il faut lever le crayon, on le voit se lever, puis se reposer (Julie, 1er janv.)
-      var p0 = c.pos.slice(), m0 = null, duree = leve ? 1000 : 500;
+      var p0 = c.pos.slice(), m0 = null, duree = leve ? 1700 : 500, ombre = null;
       var aller = function (now) {
         if (j !== course) return;
         if (m0 === null) m0 = now;
         var u = Math.min(1, (now - m0) / duree), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-        var h = leve ? Math.pow(Math.sin(Math.PI * u), 0.6) : 0;
-        placer(c, p0[0] + (depart.x - p0[0]) * e + 3 * h, p0[1] + (depart.y - p0[1]) * e - 11 * h, 1 + 0.18 * h);
+        var h = 0;
+        if (leve) {
+          // il se décolle de la feuille (plus gros, son ombre reste dessous), contourne la lettre par la droite, puis se repose
+          h = Math.min(1, u / 0.25, (1 - u) / 0.25); h = h * h * (3 - 2 * h);
+          var a = Math.max(0, Math.min(1, (u - 0.2) / 0.6)); a = a * a * (3 - 2 * a);
+          var loin = Math.hypot(depart.x - p0[0], depart.y - p0[1]), x = p0[0] + (depart.x - p0[0]) * a + Math.min(20, loin * 0.5) * Math.sin(Math.PI * a), y = p0[1] + (depart.y - p0[1]) * a;
+          if (!ombre) { ombre = el('ellipse', { rx: 5, ry: 1.8, fill: '#000' }); v.svg.insertBefore(ombre, c.el); }
+          ombre.setAttribute('cx', x); ombre.setAttribute('cy', y); ombre.setAttribute('opacity', 0.28 * h);
+          placer(c, x + 7 * h, y - 13 * h, 1 + 0.45 * h);
+          if (u >= 1) ombre.remove();
+        } else placer(c, p0[0] + (depart.x - p0[0]) * e, p0[1] + (depart.y - p0[1]) * e);
         if (u >= 1) placer(c, depart.x, depart.y);
         if (u < 1) requestAnimationFrame(aller); else requestAnimationFrame(pas);
       };
@@ -335,27 +375,28 @@
     }
     function pas(now) {
       if (j !== course) { if (!crayon) c.el.remove(); return; }
-      if (t0 === null) { t0 = now; if (ronds[0]) ronds[0].removeAttribute('visibility'); }   // le bout rond apparaît quand le trait commence
+      if (t0 === null) { t0 = now; if (auto) d *= 1 + long / (s1 - s0) * 0.6; }
       var u = Math.min(1, (now - t0) / d);
       var e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;   // départ et arrivée en douceur
       var sl = e >= 1 ? len : s0 + e * (s1 - s0);          // à la fin, tout le chemin (bouts arrondis compris)
+      if (auto) {
+        var roule = e * (s1 - s0 + long);
+        sl = e >= 1 ? len : s0 + Math.max(0, roule - long);
+        placer(c, auto.x + c.ox + roule, auto.y + c.oy);
+      }
+      if (ronds[0] && (!auto || sl > s0)) ronds[0].removeAttribute('visibility');   // le bout rond apparaît quand le trait commence
       p.setAttribute('stroke-dashoffset', len - sl);
       var q = p.getPointAtLength(Math.min(sl, s1));
-      if (glisse) { var qg = p.getPointAtLength(glisse.s + e * (s1 - glisse.s)); placer(c, qg.x + glisse.dx * (1 - e), qg.y + glisse.dy * (1 - e)); }
+      if (c.ver) c.ver(e);
+      else if (auto) { /* déjà placée */ }
+      else if (glisse) { var qg = p.getPointAtLength(glisse.s + e * (s1 - glisse.s)); placer(c, qg.x + glisse.dx * (1 - e), qg.y + glisse.dy * (1 - e)); }
       else placer(c, q.x, q.y);
       if (u < 1) requestAnimationFrame(pas);
-      else if (!crayon && t.derriere !== undefined) { if (ronds[1]) ronds[1].removeAttribute('visibility'); partir(q, null); }
-      else { if (ronds[1]) ronds[1].removeAttribute('visibility'); setTimeout(function () { if (!crayon) c.el.remove(); fini(); }, 350); }
-    }
-    // A : la voiture continue et disparaît derrière la dernière diagonale (Julie, 1er janv.)
-    function partir(q, d0) {
-      requestAnimationFrame(function (now) {
-        if (j !== course) { c.el.remove(); return; }
-        if (d0 === null) d0 = now;
-        var u = Math.min(1, (now - d0) / 1100);
-        placer(c, q.x + u * u * (c.ox + 14), q.y);
-        if (u < 1) partir(q, d0); else { c.el.remove(); fini(); }
-      });
+      else { if (ronds[1]) ronds[1].removeAttribute('visibility'); 
+        // le personnage reste au bout de son trait jusqu'à la prochaine démo (Julie, 1er janv., 20 h) : voir ctx.rendre
+        if (!crayon) { if (t.cavalier === 'crayon' && !c.ver) setTimeout(function () { c.el.remove(); }, 350); else v.reste = c.el; }
+        setTimeout(fini, 350);
+      }
     }
   }
   // Groupe sous les traits, coupé au milieu du trait n° t.derriere : ce qui y roule passe derrière ce trait et n'en ressort pas.
@@ -407,8 +448,26 @@
     var w = Math.max(76, dx / 0.62, dy / 0.54 * 76 / 124), h = w * 124 / 76;
     L.cadre = [cx - w / 2, cy - h / 2, w, h]; L.centre = true;
   }
+  // Toujours pareil d'une lettre à l'autre (Julie, 1er janv., 20 h) :
+  // - la voiture est à gauche du trait : le devant touche le début, le milieu de la voiture est vis-à-vis ;
+  // - le nuage est collé au haut de son trait (sa goutte y touche).
+  function egaliser(L) {
+    if (!L.video || L.egal) return;
+    L.egal = true;
+    var ep = L.epaisseur * L.echelle / 2;
+    L.traits.forEach(function (t) {
+      var d = vers(L, t.chemin[0]), s = L.symboles[t.cavalier];
+      if (/^voiture/.test(t.cavalier) && s) { s.x = d[0] - ep + 0.6 - 0.957 * s.w; s.y = d[1] + 0.15 * s.w - s.h; }
+      if (t.cavalier !== 'goutte') return;
+      s = t.symboles.map(function (n) { return L.symboles[n]; }).filter(function (n) { return n && n.goutte; })[0] || L.symboles.nuage;
+      if (!s || !s.goutte) return;
+      var vide = d[1] - ep - (s.y + (s.goutte[1] + s.goutte[2] / 2) * s.h);
+      if (vide > -0.8 && Math.abs(s.x + s.goutte[0] * s.w - d[0]) < 8) s.y += vide + 0.8;
+    });
+  }
   function construire(cle) {
     var L = LETTRES[cle];
+    egaliser(L);
     centrer(L);
     var page = $('demo');
     page.innerHTML = '';
@@ -452,12 +511,17 @@
     if (vieux) { var k = encres.indexOf(vieux._encre); if (k >= 0) encres.splice(k, 1); vieux.remove(); }
     h.appendChild(v.svg);
     if (mode === 'enfant') v.svg._encre = coucheEncre(L, v.svg);   // on peut écrire en tout temps
+    if (ctx.rendre) ctx.rendre();                     // le personnage du trait d'avant retourne à sa place
     h.classList.add('actif');
     // le personnage est déjà au début de son trait (la fillette, elle, part d'où elle est : voir glisser)
     var s = L.symboles[t.cavalier], qui = v.nouveaux.filter(function (im) { return im.getAttribute('data-nom') === t.cavalier; })[0];
-    if (s && qui && !s.pivot && !/^fillette/.test(t.cavalier)) {
+    if (s && qui && !s.pivot && !/^(fillette|voiture)/.test(t.cavalier)) {
       var pg = s.poignee || POIGNEE[t.cavalier] || [0.5, 0.5], q = v.trace.getPointAtLength(partieVisible(L, t, v.trace)[0]);
       qui.setAttribute('x', q.x - s.w * pg[0]); qui.setAttribute('y', q.y - s.h * pg[1]);
+    }
+    if (t.symboles.indexOf('ver') >= 0 && L.video) {      // le ver part d'en haut, tout petit
+      v.nouveaux.forEach(function (im) { if (im.dataset.nom === 'ver') im.style.opacity = 0; });
+      v.ver = verVivant(L, t, v.trace, v.svg.querySelector('.symboles'));
     }
     await suivre(attendre(delai), j);
     await suivre(traceAvecSymbole(L, t, v, v.nouveaux), j);
@@ -467,7 +531,7 @@
   async function commencer(m, depuis) {
     depuis = depuis || 0;
     course++; var j = course;
-    mode = m; revoirCb = null; consigne = false;
+    mode = m; revoirCb = null; consigne = false; ctx.rendre = null;
     var L = ctx.L, hauts = ctx.hauts, grande = ctx.grande;
     encres = [];
     Array.prototype.forEach.call(hauts, function (h) { h.innerHTML = ''; h.classList.remove('actif', 'atoi'); });
@@ -535,6 +599,7 @@
       await suivre(attendre(700), j);
       hauts[i].classList.remove('actif');           // le jaune reste sur la case du haut pendant le tracé du bas
     }
+    if (ctx.rendre) ctx.rendre();
     etat(m === 'enfant' ? 'bravo' : 'repos');
   }
   // ---- Mode « À moi ! » : l'enfant suit la séquence et trace lui-même chaque étape ----
@@ -684,7 +749,10 @@
         if (dm < tol && !touche.some(Boolean) && ecarte && km > N * 0.6 && Math.hypot(debut[0] - a[0], debut[1] - a[1]) > ep * 3) envers = true;
         proches.forEach(function (k) { touche[k] = true; }); proches.length = 0;
         if (Math.hypot(bout[0] - a[0], bout[1] - a[1]) < ep * 1.2) auBout = true;
-        if (!nouveau && avant) { var pas = Math.hypot(a[0] - avant[0], a[1] - avant[1]); longueur += pas; if (dm > tol) horsTrait += pas; }
+        if (!nouveau && avant) { var pas = Math.hypot(a[0] - avant[0], a[1] - avant[1]); longueur += pas;
+          // avant d'arriver au début du trait (départ dans le nuage) ou juste après le bout (fusée jusqu'au nuage) : ça ne compte pas
+          var libre = (!touche.some(Boolean) && Math.hypot(debut[0] - a[0], debut[1] - a[1]) < ep * 6) || (auBout && Math.hypot(bout[0] - a[0], bout[1] - a[1]) < ep * 6);
+          if (dm > tol && !libre) horsTrait += pas; }
         avant = a;
         return dm;
       }
@@ -729,12 +797,20 @@
     (p._ronds || []).forEach(function (r) { if (r) r.setAttribute('visibility', 'hidden'); });
   }
   async function traceAvecSymbole(L, t, v, syms, crayon) {
-    // en haut : le personnage qui trace (chapeau, fusée) quitte sa place, avance avec le trait, puis revient ;
+    // en haut : le personnage qui trace (chapeau, fusée) quitte sa place, avance avec le trait et reste au bout ; il revient à sa place au début de la prochaine démo ;
     // en bas : les personnages ne bougent pas, c'est un crayon qui trace
-    var cache = crayon ? [] : syms.filter(function (im) { return im.getAttribute('data-nom') === t.cavalier; });
+    var cache = crayon ? [] : syms.filter(function (im) { var n = im.getAttribute('data-nom'); return n === t.cavalier || (v.ver && n === 'ver'); });
     cache.forEach(function (im) { im.style.opacity = 0; });
     await new Promise(function (r) { tracer(L, t, v, r, crayon); });
-    cache.forEach(function (im) { var s = L.symboles[t.cavalier]; im.setAttribute('x', s.x); im.setAttribute('y', s.y); im.classList.remove('apparait'); void im.getBBox(); im.style.opacity = ''; im.classList.add('apparait'); });
+    if (crayon) return;
+    ctx.rendre = function () {
+      ctx.rendre = null;
+      if (v.reste) v.reste.remove();
+      cache.forEach(function (im) {
+        var s = L.symboles[im.getAttribute('data-nom')]; im.setAttribute('x', s.x); im.setAttribute('y', s.y);
+        im.classList.remove('apparait'); void im.getBBox(); im.style.opacity = ''; if (!v.ver) im.classList.add('apparait');
+      });
+    };
   }
 
   // Les autres lettres sont chacune dans leur propre fichier (un fil par lettre, sans se marcher dessus) :

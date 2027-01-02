@@ -13,12 +13,13 @@
     origine: [578.497, -9.669], echelle: 0.086019,
     cadre: [564, -12.6, 86, 141],
     symboles: {
-      virevent: { src: 'demo-ecrit-img/f-min-virevent.png', x: 619.53, y: 27.17, w: 19.9, h: 23.2, pivot: [0.482, 0.52] },
+      virevent: { src: 'demo-ecrit-img/f-min-virevent2.png', x: 613.73, y: 23.84, w: 30.78, h: 30.78, pivot: [0.5, 0.5] },
+      point:    { src: 'demo-ecrit-img/o-min-point.png', x: 637.28, y: 30.27, w: 7, h: 7 },   // au bout d'une pale, là où le trait commence (Julie, 1er janv.)
       nuage:    { src: 'demo-ecrit-img/f-min-nuage.png', x: 602.07, y: 26.3, w: 24.99, h: 14.05, goutte: [0.497, 0.892, 0.209] },
       voiture:  { src: 'demo-ecrit-img/f-min-voiture.png', x: 571.9, y: 48.52, w: 34.04, h: 18.09, poignee: [0.95, 1.05] }
     },
     traits: [
-      { nom: 'le vire-vent', couleur: '#ee7139', symboles: ['virevent'], cavalier: 'virevent', duree: 1.6,
+      { nom: 'le vire-vent', couleur: '#ee7139', symboles: ['virevent', 'point'], cavalier: 'virevent', duree: 1.6,
         chemin: F_CROCHET, apres: F_TIGE[1], ronds: [true, false] },
       { nom: 'la goutte de pluie', couleur: '#0001f2', symboles: ['nuage'], cavalier: 'goutte', duree: 1.8,
         chemin: F_TIGE, avant: F_CROCHET[F_CROCHET.length - 2], ronds: [false, true], sansLever: true },

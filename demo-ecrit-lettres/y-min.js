@@ -13,7 +13,7 @@
     cadre: [274.47, 379.42, 76.0, 124.0],
     symboles: {
       dauphin: { src: 'demo-ecrit-img/y-min-dauphin.png', x: 284.57, y: 386.74, w: 21.44, h: 26.2, poignee: [0.75, 1.24] },
-      ver: { src: 'demo-ecrit-img/y-min-ver.png', x: 295.80, y: 417.22, w: 39.81, h: 76.82, dessous: true }
+      ver: { src: 'demo-ecrit-img/y-min-ver.png', x: 295.80, y: 417.22, w: 39.81, h: 76.82, dessous: true, tete: 80, debut: 0 }
     },
     traits: [
       { nom: "le dauphin", couleur: '#10c8d4', symboles: ['dauphin'], cavalier: 'dauphin', duree: 2.7,

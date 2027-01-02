@@ -14,7 +14,7 @@
     origine: [241.10, 137.75], echelle: 0.069451,
     cadre: [226, 138, 80, 124],
     symboles: {
-      ver:     { src: 'demo-ecrit-img/J-maj-ver.png', x: 247.97, y: 162.03, w: 51.7, h: 77.1 },
+      ver:     { src: 'demo-ecrit-img/J-maj-ver.png', x: 251.17, y: 167.96, w: 44.52, h: 66.12, dessous: true, tete: 60, debut: 62 },
       voiture: { src: 'demo-ecrit-img/J-maj-voiture.png', x: 228.72, y: 143.53, w: 42.0, h: 23.5, poignee: [0.95, 1.05] }
     },
     traits: [

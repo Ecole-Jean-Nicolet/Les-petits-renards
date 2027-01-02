@@ -15,7 +15,7 @@
     origine: [221.13, 131.36], echelle: 0.075064,
     cadre: [222, 138, 76, 124],
     symboles: {
-      ver: { src: 'demo-ecrit-img/j-min-ver.png', x: 239.48, y: 182.38, w: 42.0, h: 77.9 }
+      ver: { src: 'demo-ecrit-img/j-min-ver.png', x: 243.87, y: 179.70, w: 31.75, h: 76.42, dessous: true, tete: 60, debut: 0 }
     },
     traits: [
       { nom: 'le ver de terre', couleur: '#973515', symboles: ['ver'], cavalier: 'crayon', duree: 2.8,
